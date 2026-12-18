@@ -16,8 +16,8 @@ androidxWork = "2.12.0"
 updatesCheck = "0.67.0"
 hbmartinRules = "1.0.0"
 #noinspection NewerVersionAvailable
-composeRules = "0.6.10"
-json = "20260814"
+composeRules = "0.7.0"
+json = "20261213"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
