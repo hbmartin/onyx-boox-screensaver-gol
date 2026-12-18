@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,10 +37,7 @@ import me.haroldmartin.riso.RisoTheme
 private const val SCREEN_FRACTION = 0.6f
 
 @Composable
-fun PatternPicker(
-    selectedPattern: String?,
-    onClick: (String?, String?) -> Unit,
-) {
+fun PatternPicker(selectedPattern: String?, onClick: (String?, String?) -> Unit) {
     var isDialogVisible by remember { mutableStateOf(false) }
     val selectedName = selectedPattern.displayName()
 
@@ -157,6 +155,7 @@ private fun RleInput(isSelected: Boolean, onApply: (String) -> Unit) {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun String?.displayName(): String = when (this) {
     null -> stringResource(R.string.random_noise)
     CUSTOM_STARTING_PATTERN -> stringResource(R.string.custom_rle)

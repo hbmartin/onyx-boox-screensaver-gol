@@ -16,11 +16,7 @@ import me.haroldmartin.riso.RisoTheme
 private const val SOFT_LAYER_CAP = 10
 
 @Composable
-fun LayersSection(
-    layers: List<Layer>,
-    callbacks: LayersCallbacks,
-    modifier: Modifier = Modifier,
-) {
+fun LayersSection(layers: List<Layer>, callbacks: LayersCallbacks, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),

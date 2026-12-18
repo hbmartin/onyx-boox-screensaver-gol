@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -133,10 +134,7 @@ private fun SettingsOptions(
 }
 
 @Composable
-private fun OrientationOption(
-    settings: GolSettings,
-    onSettingsChange: (GolSettings) -> Unit,
-) {
+private fun OrientationOption(settings: GolSettings, onSettingsChange: (GolSettings) -> Unit) {
     RisoOptionGroup(
         label = stringResource(R.string.orientation_label),
         options = listOf(
@@ -159,6 +157,7 @@ private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean
 }
 
 @Composable
+@ReadOnlyComposable
 internal fun RulePreset.displayName(): String = stringResource(
     when (this) {
         RulePreset.CONWAY -> R.string.rule_conway
@@ -170,6 +169,7 @@ internal fun RulePreset.displayName(): String = stringResource(
 )
 
 @Composable
+@ReadOnlyComposable
 private fun batteryThresholdLabel(pct: Int): String = if (pct <= 0) {
     stringResource(R.string.battery_threshold_off)
 } else {
@@ -177,6 +177,7 @@ private fun batteryThresholdLabel(pct: Int): String = if (pct <= 0) {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun intervalLabel(mins: Long): String = if (mins < MINS_PER_HOUR) {
     stringResource(R.string.minutes_format, mins)
 } else {

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -193,11 +194,7 @@ private fun CalendarPickerDialog(
 }
 
 @Composable
-private fun CalendarSourceRow(
-    source: CalendarSource,
-    isSelected: Boolean,
-    onToggle: () -> Unit,
-) {
+private fun CalendarSourceRow(source: CalendarSource, isSelected: Boolean, onToggle: () -> Unit) {
     RisoCheckboxRow(
         checked = isSelected,
         onCheckedChange = { onToggle() },
@@ -212,6 +209,7 @@ private fun CalendarSourceRow(
 }
 
 @Composable
+@ReadOnlyComposable
 private fun CalendarUiIssue.displayText(): String = stringResource(
     when (this) {
         CalendarUiIssue.PERMISSION_REQUIRED -> R.string.calendar_permission_required

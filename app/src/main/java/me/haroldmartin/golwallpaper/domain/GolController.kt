@@ -203,11 +203,11 @@ private fun Array<BooleanArray>.countDeadEdgeNeighbours(
 
 @Suppress("AvoidVarsExceptWithDelegate")
 private fun BooleanArray.compress(): String {
-    if (this.isEmpty()) return ""
+    val isFirstAlive = firstOrNull() ?: return ""
 
     val result = StringBuilder()
     var count = 1
-    var currentChar = this[0].asChar()
+    var currentChar = isFirstAlive.asChar()
 
     for (i in 1 until this.size) {
         if (this[i].asChar() == currentChar) {
@@ -241,16 +241,12 @@ private fun String.toSurviveRule(): BooleanArray {
     return BooleanArray(RULE_SIZE) { it.toString() in rule }
 }
 
-private fun centerPattern(
-    initialPattern: Array<BooleanArray>,
-    rows: Int,
-    columns: Int,
-): Array<BooleanArray> {
+private fun centerPattern(initialPattern: Array<BooleanArray>, rows: Int, columns: Int): Array<BooleanArray> {
     require(initialPattern.isNotEmpty()) { "Initial shape cannot be empty" }
     require(initialPattern.size <= rows) {
         "Initial shape is too tall (${initialPattern.size} > $rows)"
     }
-    require(initialPattern[0].isNotEmpty()) { "Initial shape has 0 width columns" }
+    require(initialPattern.firstOrNull()?.isNotEmpty() == true) { "Initial shape has 0 width columns" }
 
     val height = initialPattern.size
     val width = requireNotNull(initialPattern.maxOfOrNull { it.size })
@@ -341,14 +337,13 @@ private val Patterns.asArray: Array<BooleanArray>
 // Validates user-pasted RLE before it is applied, so an unparseable paste can be rejected
 // in the UI instead of silently falling back to a random grid at render time.
 @Suppress("SwallowedException")
-internal fun isParseablePattern(pattern: String): Boolean =
-    if (pattern.length > MAX_PATTERN_LENGTH) {
+internal fun isParseablePattern(pattern: String): Boolean = if (pattern.length > MAX_PATTERN_LENGTH) {
+    false
+} else {
+    try {
+        parsePattern(pattern)
+        true
+    } catch (e: IllegalArgumentException) {
         false
-    } else {
-        try {
-            parsePattern(pattern)
-            true
-        } catch (e: IllegalArgumentException) {
-            false
-        }
     }
+}

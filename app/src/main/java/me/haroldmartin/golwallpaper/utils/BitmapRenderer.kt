@@ -8,12 +8,7 @@ import androidx.core.graphics.createBitmap
 import me.haroldmartin.golwallpaper.R
 import me.haroldmartin.golwallpaper.domain.OverlayCorner
 
-fun createCompositeBitmap(
-    width: Int,
-    height: Int,
-    backgroundColor: Int,
-    layers: List<RenderLayer>,
-): Bitmap {
+fun createCompositeBitmap(width: Int, height: Int, backgroundColor: Int, layers: List<RenderLayer>): Bitmap {
     val bitmap = createBitmap(width, height, Bitmap.Config.ARGB_8888)
     renderCompositeBitmap(
         bitmap = bitmap,
@@ -23,11 +18,7 @@ fun createCompositeBitmap(
     return bitmap
 }
 
-fun renderCompositeBitmap(
-    bitmap: Bitmap,
-    backgroundColor: Int,
-    layers: List<RenderLayer>,
-) {
+fun renderCompositeBitmap(bitmap: Bitmap, backgroundColor: Int, layers: List<RenderLayer>) {
     val canvas = Canvas(bitmap)
     canvas.drawColor(backgroundColor)
     val paint = Paint()

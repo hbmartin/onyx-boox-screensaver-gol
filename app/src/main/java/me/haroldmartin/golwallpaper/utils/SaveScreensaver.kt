@@ -152,28 +152,8 @@ class SaveScreensaver(
         state: String?,
         rule: String,
         areEdgesWrapped: Boolean,
-    ): GolController =
-        try {
-            if (state == null) {
-                GolController(
-                    rows = rows,
-                    columns = cols,
-                    initialPattern = ".",
-                    rule = rule,
-                    areEdgesWrapped = areEdgesWrapped,
-                )
-                    .apply { reset(pattern = null) }
-            } else {
-                GolController(
-                    rows = rows,
-                    columns = cols,
-                    initialPattern = state,
-                    rule = rule,
-                    areEdgesWrapped = areEdgesWrapped,
-                )
-            }
-        } catch (exception: IllegalArgumentException) {
-            Log.w(TAG, "Pattern does not fit ${rows}x$cols grid, resetting to random", exception)
+    ): GolController = try {
+        if (state == null) {
             GolController(
                 rows = rows,
                 columns = cols,
@@ -182,7 +162,26 @@ class SaveScreensaver(
                 areEdgesWrapped = areEdgesWrapped,
             )
                 .apply { reset(pattern = null) }
+        } else {
+            GolController(
+                rows = rows,
+                columns = cols,
+                initialPattern = state,
+                rule = rule,
+                areEdgesWrapped = areEdgesWrapped,
+            )
         }
+    } catch (exception: IllegalArgumentException) {
+        Log.w(TAG, "Pattern does not fit ${rows}x$cols grid, resetting to random", exception)
+        GolController(
+            rows = rows,
+            columns = cols,
+            initialPattern = ".",
+            rule = rule,
+            areEdgesWrapped = areEdgesWrapped,
+        )
+            .apply { reset(pattern = null) }
+    }
 
     private suspend fun dispatchBitmap(context: Context, bitmap: Bitmap, showHint: Boolean) {
         if (isOnyxDevice()) {
@@ -224,11 +223,7 @@ class SaveScreensaver(
     }
 }
 
-private data class ProcessedLayer(
-    val layer: Layer,
-    val renderLayer: RenderLayer? = null,
-    val population: Int = 0,
-)
+private data class ProcessedLayer(val layer: Layer, val renderLayer: RenderLayer? = null, val population: Int = 0)
 
 private fun Context.setScreensaver(filePath: String, showHint: Boolean) {
     sendBroadcast(

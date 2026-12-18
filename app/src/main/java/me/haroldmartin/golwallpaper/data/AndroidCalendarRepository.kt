@@ -16,10 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.withContext
 
-class AndroidCalendarRepository(
-    context: Context,
-    private val ioDispatcher: CoroutineDispatcher,
-) : CalendarRepository {
+class AndroidCalendarRepository(context: Context, private val ioDispatcher: CoroutineDispatcher) : CalendarRepository {
     private val appContext = context.applicationContext
     private val resolver: ContentResolver = appContext.contentResolver
 

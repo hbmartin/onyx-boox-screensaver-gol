@@ -36,17 +36,9 @@ data class CalendarOverlaySettings(
     val selectedCalendarIds: Set<Long> = emptySet(),
 )
 
-data class CalendarSource(
-    val id: Long,
-    val displayName: String,
-    val accountName: String,
-    val isPrimary: Boolean,
-)
+data class CalendarSource(val id: Long, val displayName: String, val accountName: String, val isPrimary: Boolean)
 
-fun initialCalendarSelection(
-    sources: List<CalendarSource>,
-    storedIds: Set<Long>,
-): Set<Long> {
+fun initialCalendarSelection(sources: List<CalendarSource>, storedIds: Set<Long>): Set<Long> {
     val eligibleIds = sources.map(CalendarSource::id).toSet()
     val retainedIds = storedIds intersect eligibleIds
     if (retainedIds.isNotEmpty()) return retainedIds
@@ -81,10 +73,7 @@ enum class AgendaTitle {
     PROVIDED,
 }
 
-data class AgendaDay(
-    val date: LocalDate,
-    val events: List<AgendaEvent>,
-)
+data class AgendaDay(val date: LocalDate, val events: List<AgendaEvent>)
 
 data class CalendarAgenda(
     val today: LocalDate,
@@ -93,21 +82,16 @@ data class CalendarAgenda(
     val overflowCount: Int,
 )
 
-data class CalendarTimeWindow(
-    val queryStartMillis: Long,
-    val endMillis: Long,
-)
+data class CalendarTimeWindow(val queryStartMillis: Long, val endMillis: Long)
 
-fun calendarTimeWindow(
-    now: Instant,
-    zoneId: ZoneId,
-    horizon: CalendarHorizon,
-): CalendarTimeWindow {
+fun calendarTimeWindow(now: Instant, zoneId: ZoneId, horizon: CalendarHorizon): CalendarTimeWindow {
     val today = now.atZone(zoneId).toLocalDate()
     val startOfToday = today.atStartOfDay(zoneId).toInstant()
     val end = when (horizon) {
         CalendarHorizon.TODAY -> today.plusDays(1).atStartOfDay(zoneId).toInstant()
+
         CalendarHorizon.NEXT_24_HOURS -> now.plus(Duration.ofHours(HOURS_PER_DAY))
+
         CalendarHorizon.NEXT_7_DAYS -> today.plusDays(DAYS_IN_HORIZON)
             .atStartOfDay(zoneId)
             .toInstant()
@@ -211,8 +195,6 @@ private fun RawCalendarOccurrence.toAgendaEvent(date: LocalDate): AgendaEvent = 
     },
 )
 
-private fun Long.toLocalDate(zoneId: ZoneId): LocalDate =
-    Instant.ofEpochMilli(this).atZone(zoneId).toLocalDate()
+private fun Long.toLocalDate(zoneId: ZoneId): LocalDate = Instant.ofEpochMilli(this).atZone(zoneId).toLocalDate()
 
-private fun Long.toUtcDate(): LocalDate =
-    Instant.ofEpochMilli(this).atZone(ZoneId.of("UTC")).toLocalDate()
+private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneId.of("UTC")).toLocalDate()

@@ -48,6 +48,7 @@ import me.haroldmartin.golwallpaper.utils.oriented
 import me.haroldmartin.golwallpaper.utils.renderDeviceBitmap
 import me.haroldmartin.golwallpaper.utils.toRowsCols
 import me.haroldmartin.golwallpaper.utils.width
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -94,11 +95,7 @@ data class CalendarUiState(
     val issue: CalendarUiIssue? = null,
 )
 
-data class PreviewFrame(
-    val id: Long,
-    val image: ImageBitmap,
-    internal val bufferIndex: Int,
-)
+data class PreviewFrame(val id: Long, val image: ImageBitmap, internal val bufferIndex: Int)
 
 data class PreviewUiState(
     val isOpen: Boolean = false,
@@ -229,14 +226,11 @@ class MainViewModel(
 
     fun addLayer(context: Context) = updateLayers(context) { saveLayers.addLayer() }
 
-    fun removeLayer(context: Context, index: Int) =
-        updateLayers(context) { saveLayers.removeLayer(index) }
+    fun removeLayer(context: Context, index: Int) = updateLayers(context) { saveLayers.removeLayer(index) }
 
-    fun moveLayerUp(context: Context, index: Int) =
-        updateLayers(context) { saveLayers.moveUp(index) }
+    fun moveLayerUp(context: Context, index: Int) = updateLayers(context) { saveLayers.moveUp(index) }
 
-    fun moveLayerDown(context: Context, index: Int) =
-        updateLayers(context) { saveLayers.moveDown(index) }
+    fun moveLayerDown(context: Context, index: Int) = updateLayers(context) { saveLayers.moveDown(index) }
 
     fun setLayerEnabled(context: Context, index: Int, isEnabled: Boolean) =
         updateLayers(context) { saveLayers.setEnabled(index, isEnabled) }
@@ -389,6 +383,8 @@ class MainViewModel(
         }
         val sources = try {
             calendarRepository.getCalendars()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
             _calendarUiState.value = _calendarUiState.value.copy(
@@ -453,10 +449,7 @@ class MainViewModel(
         saveScreenSaver(context, showHint = true, step = false)
     }
 
-    fun updateCalendarOverlay(
-        context: Context,
-        settings: CalendarOverlaySettings,
-    ) = viewModelScope.launch {
+    fun updateCalendarOverlay(context: Context, settings: CalendarOverlaySettings) = viewModelScope.launch {
         calendarSettingsStore.save(settings)
         refreshCalendarAgenda(settings)
         renderPreview()
@@ -514,6 +507,8 @@ class MainViewModel(
         }
         val sources = try {
             calendarRepository.getCalendars()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
             emptyList()
@@ -536,11 +531,10 @@ class MainViewModel(
     }
 
     @Suppress("NoCallbacksInFunctions")
-    private fun updateLayers(context: Context, update: suspend () -> Unit) =
-        viewModelScope.launch {
-            update()
-            saveScreenSaver(context, showHint = true, step = false)
-        }
+    private fun updateLayers(context: Context, update: suspend () -> Unit) = viewModelScope.launch {
+        update()
+        saveScreenSaver(context, showHint = true, step = false)
+    }
 
     private fun advancePreview() {
         previewLayers.value = previewLayers.value.map { previewLayer ->
@@ -636,6 +630,8 @@ class MainViewModel(
                     state
                 }
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
             Log.e(TAG, "Failed to render preview", exception)
@@ -653,12 +649,14 @@ class MainViewModel(
                 previewAgenda.value = result.agenda
                 _calendarUiState.value = _calendarUiState.value.copy(issue = null)
             }
+
             CalendarAgendaResult.PermissionMissing -> {
                 previewAgenda.value = null
                 _calendarUiState.value = _calendarUiState.value.copy(
                     issue = if (settings.isEnabled) CalendarUiIssue.PERMISSION_REQUIRED else null,
                 )
             }
+
             CalendarAgendaResult.SourcesUnavailable -> {
                 previewAgenda.value = null
                 _calendarUiState.value = _calendarUiState.value.copy(
@@ -672,19 +670,18 @@ class MainViewModel(
         background: Int,
         geometry: PreviewGeometry,
         areEdgesWrapped: Boolean,
-    ): PreviewLayer =
-        PreviewLayer(
-            controller = previewController(
-                state = state,
-                rule = rule,
-                rows = geometry.rows,
-                columns = geometry.columns,
-                areEdgesWrapped = areEdgesWrapped,
-            ),
-            fgColor = resolvePreviewColor(fgColor, except = setOf(background)),
-            isEnabled = isEnabled,
-            generation = generation,
-        )
+    ): PreviewLayer = PreviewLayer(
+        controller = previewController(
+            state = state,
+            rule = rule,
+            rows = geometry.rows,
+            columns = geometry.columns,
+            areEdgesWrapped = areEdgesWrapped,
+        ),
+        fgColor = resolvePreviewColor(fgColor, except = setOf(background)),
+        isEnabled = isEnabled,
+        generation = generation,
+    )
 
     @Suppress("SwallowedException")
     private fun previewController(
@@ -754,11 +751,7 @@ internal fun createPreviewGeometry(
     )
 }
 
-internal data class PreviewBuffer(
-    val index: Int,
-    val bitmap: Bitmap,
-    val image: ImageBitmap,
-)
+internal data class PreviewBuffer(val index: Int, val bitmap: Bitmap, val image: ImageBitmap)
 
 private data class PreviewRenderRequest(
     val background: Int,
@@ -772,7 +765,9 @@ internal class PreviewBufferPool(val resolution: Resolution) {
         val bitmap = Bitmap.createBitmap(resolution.width, resolution.height, Bitmap.Config.ARGB_8888)
         PreviewBuffer(index = index, bitmap = bitmap, image = bitmap.asImageBitmap())
     }
-    private val renderingIndices = mutableSetOf<Int>()
+
+    @Suppress("AvoidVarsExceptWithDelegate")
+    private var renderingIndices: Set<Int> = emptySet()
 
     @Suppress("AvoidVarsExceptWithDelegate")
     private var displayedIndex: Int? = null
@@ -794,13 +789,14 @@ internal class PreviewBufferPool(val resolution: Resolution) {
 
     fun publish(buffer: PreviewBuffer, frameId: Long): PreviewFrame = synchronized(lock) {
         check(!isRecycled) { "Preview buffer pool was recycled" }
-        check(renderingIndices.remove(buffer.index)) { "Preview buffer was not acquired" }
+        check(buffer.index in renderingIndices) { "Preview buffer was not acquired" }
+        renderingIndices = renderingIndices - buffer.index
         PreviewFrame(id = frameId, image = buffer.image, bufferIndex = buffer.index)
             .also { frame -> pendingFrame = frame }
     }
 
     fun release(buffer: PreviewBuffer) {
-        synchronized(lock) { renderingIndices.remove(buffer.index) }
+        synchronized(lock) { renderingIndices = renderingIndices - buffer.index }
     }
 
     fun markPresented(frameId: Long): Boolean = synchronized(lock) {
@@ -815,7 +811,7 @@ internal class PreviewBufferPool(val resolution: Resolution) {
     fun recycle() = synchronized(lock) {
         if (isRecycled) return@synchronized
         isRecycled = true
-        renderingIndices.clear()
+        renderingIndices = emptySet()
         displayedIndex = null
         pendingFrame = null
         buffers.forEach { buffer -> buffer.bitmap.recycle() }
