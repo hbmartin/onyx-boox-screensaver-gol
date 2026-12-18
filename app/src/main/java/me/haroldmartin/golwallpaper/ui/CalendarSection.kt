@@ -194,7 +194,11 @@ private fun CalendarPickerDialog(
 }
 
 @Composable
-private fun CalendarSourceRow(source: CalendarSource, isSelected: Boolean, onToggle: () -> Unit) {
+private fun CalendarSourceRow(
+    source: CalendarSource,
+    isSelected: Boolean,
+    onToggle: () -> Unit,
+) {
     RisoCheckboxRow(
         checked = isSelected,
         onCheckedChange = { onToggle() },

@@ -10,6 +10,7 @@ const val BATTERY_LEVEL_UNKNOWN = -1
  * [BATTERY_LEVEL_UNKNOWN] when the device cannot report it. Reading the
  * capacity property requires no manifest permission.
  */
-fun Context.getBatteryLevelPct(): Int = getSystemService(BatteryManager::class.java)
-    ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-    ?: BATTERY_LEVEL_UNKNOWN
+fun Context.getBatteryLevelPct(): Int =
+    getSystemService(BatteryManager::class.java)
+        ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        ?: BATTERY_LEVEL_UNKNOWN

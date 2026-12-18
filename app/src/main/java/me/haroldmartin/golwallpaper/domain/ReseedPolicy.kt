@@ -10,7 +10,12 @@ package me.haroldmartin.golwallpaper.domain
  *
  * A null previous state (e.g. on the first couple of generations) never matches.
  */
-fun shouldReseed(population: Int, currentState: String, prevState: String?, prevPrevState: String?): Boolean =
+fun shouldReseed(
+    population: Int,
+    currentState: String,
+    prevState: String?,
+    prevPrevState: String?,
+): Boolean =
     population == 0 ||
         currentState == prevState ||
         currentState == prevPrevState

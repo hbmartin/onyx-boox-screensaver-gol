@@ -12,22 +12,24 @@ class LoadCalendarAgenda(
     private val zoneId: () -> ZoneId,
 ) {
     @Suppress("TooGenericExceptionCaught")
-    suspend operator fun invoke(settings: CalendarOverlaySettings): CalendarAgendaResult = when {
-        !settings.isEnabled || settings.selectedCalendarIds.isEmpty() -> {
-            CalendarAgendaResult.SourcesUnavailable
-        }
-
-        !repository.hasPermission() -> {
-            CalendarAgendaResult.PermissionMissing
-        }
-
-        else -> {
-            loadAvailable(settings)
+    suspend operator fun invoke(settings: CalendarOverlaySettings): CalendarAgendaResult {
+        return when {
+            !settings.isEnabled || settings.selectedCalendarIds.isEmpty() -> {
+                CalendarAgendaResult.SourcesUnavailable
+            }
+            !repository.hasPermission() -> {
+                CalendarAgendaResult.PermissionMissing
+            }
+            else -> {
+                loadAvailable(settings)
+            }
         }
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private suspend fun loadAvailable(settings: CalendarOverlaySettings): CalendarAgendaResult = try {
+    private suspend fun loadAvailable(
+        settings: CalendarOverlaySettings,
+    ): CalendarAgendaResult = try {
         val eligibleIds = repository.getCalendars().map(CalendarSource::id).toSet()
         val selectedIds = settings.selectedCalendarIds intersect eligibleIds
         if (selectedIds.isEmpty()) {

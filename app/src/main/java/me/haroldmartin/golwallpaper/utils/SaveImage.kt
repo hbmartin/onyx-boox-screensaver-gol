@@ -32,7 +32,11 @@ fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap, fileName: Stri
     return file.absolutePath
 }
 
-internal fun saveBitmapToPictures(context: Context, bitmap: Bitmap, fileName: String): Pair<Uri, String>? {
+internal fun saveBitmapToPictures(
+    context: Context,
+    bitmap: Bitmap,
+    fileName: String,
+): Pair<Uri, String>? {
     val contentValues = ContentValues().apply {
         put(MediaStore.Downloads.DISPLAY_NAME, fileName)
         put(MediaStore.Downloads.MIME_TYPE, "image/png")

@@ -14,7 +14,8 @@ enum class WallpaperTarget {
     ;
 
     companion object {
-        fun fromString(value: String?): WallpaperTarget = entries.firstOrNull { it.name == value } ?: LOCK
+        fun fromString(value: String?): WallpaperTarget =
+            entries.firstOrNull { it.name == value } ?: LOCK
     }
 }
 
@@ -25,7 +26,8 @@ enum class OutputOrientation {
     ;
 
     companion object {
-        fun fromString(value: String?): OutputOrientation = entries.firstOrNull { it.name == value } ?: AUTO
+        fun fromString(value: String?): OutputOrientation =
+            entries.firstOrNull { it.name == value } ?: AUTO
     }
 }
 

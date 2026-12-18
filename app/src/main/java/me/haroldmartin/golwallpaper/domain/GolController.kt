@@ -241,7 +241,11 @@ private fun String.toSurviveRule(): BooleanArray {
     return BooleanArray(RULE_SIZE) { it.toString() in rule }
 }
 
-private fun centerPattern(initialPattern: Array<BooleanArray>, rows: Int, columns: Int): Array<BooleanArray> {
+private fun centerPattern(
+    initialPattern: Array<BooleanArray>,
+    rows: Int,
+    columns: Int,
+): Array<BooleanArray> {
     require(initialPattern.isNotEmpty()) { "Initial shape cannot be empty" }
     require(initialPattern.size <= rows) {
         "Initial shape is too tall (${initialPattern.size} > $rows)"
@@ -337,13 +341,14 @@ private val Patterns.asArray: Array<BooleanArray>
 // Validates user-pasted RLE before it is applied, so an unparseable paste can be rejected
 // in the UI instead of silently falling back to a random grid at render time.
 @Suppress("SwallowedException")
-internal fun isParseablePattern(pattern: String): Boolean = if (pattern.length > MAX_PATTERN_LENGTH) {
-    false
-} else {
-    try {
-        parsePattern(pattern)
-        true
-    } catch (e: IllegalArgumentException) {
+internal fun isParseablePattern(pattern: String): Boolean =
+    if (pattern.length > MAX_PATTERN_LENGTH) {
         false
+    } else {
+        try {
+            parsePattern(pattern)
+            true
+        } catch (e: IllegalArgumentException) {
+            false
+        }
     }
-}

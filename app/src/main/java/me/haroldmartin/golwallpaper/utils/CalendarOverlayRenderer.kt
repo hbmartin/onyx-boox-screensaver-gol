@@ -135,9 +135,7 @@ private fun AgendaEvent.displayText(context: Context, agenda: CalendarAgenda): S
 
 private fun LocalDate.displayName(context: Context, today: LocalDate): String = when (this) {
     today -> context.getString(R.string.calendar_today)
-
     today.plusDays(1) -> context.getString(R.string.calendar_tomorrow)
-
     else -> DateUtils.formatDateTime(
         context,
         atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli(),

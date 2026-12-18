@@ -37,7 +37,10 @@ import me.haroldmartin.riso.RisoTheme
 private const val SCREEN_FRACTION = 0.6f
 
 @Composable
-fun PatternPicker(selectedPattern: String?, onClick: (String?, String?) -> Unit) {
+fun PatternPicker(
+    selectedPattern: String?,
+    onClick: (String?, String?) -> Unit,
+) {
     var isDialogVisible by remember { mutableStateOf(false) }
     val selectedName = selectedPattern.displayName()
 

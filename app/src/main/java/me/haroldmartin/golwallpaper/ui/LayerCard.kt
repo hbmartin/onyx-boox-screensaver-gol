@@ -35,7 +35,13 @@ private val LAYER_ACTION_ICON_SIZE = 28.dp
 private val LAYER_ACTION_STROKE_WIDTH = 4.dp
 
 @Composable
-fun LayerCard(layer: Layer, index: Int, layerCount: Int, callbacks: LayerCallbacks, modifier: Modifier = Modifier) {
+fun LayerCard(
+    layer: Layer,
+    index: Int,
+    layerCount: Int,
+    callbacks: LayerCallbacks,
+    modifier: Modifier = Modifier,
+) {
     var isExpanded by remember { mutableStateOf(false) }
 
     RisoCard(
@@ -122,7 +128,12 @@ private fun LayerHeader(
 }
 
 @Composable
-private fun LayerIconButton(glyph: RisoGlyphs, description: String, enabled: Boolean, onClick: () -> Unit) {
+private fun LayerIconButton(
+    glyph: RisoGlyphs,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     RisoIconButton(
         onClick = onClick,
         enabled = enabled,

@@ -35,28 +35,31 @@ internal inline fun launchWithFallback(launch: () -> Unit, fallback: () -> Unit)
     }
 }
 
-fun isOnyxAutoFreezeEnabled(packageName: String): Boolean? = isPackageAutoFrozen(getOnyxAutoFreezeApps(), packageName)
+fun isOnyxAutoFreezeEnabled(packageName: String): Boolean? =
+    isPackageAutoFrozen(getOnyxAutoFreezeApps(), packageName)
 
-private fun getOnyxAutoFreezeApps(): Any? = try {
-    Class.forName(ONYX_EINK_HELPER_CLASS)
-        .getMethod(GET_AUTO_FREEZE_APPS_METHOD)
-        .invoke(null)
-} catch (exception: ReflectiveOperationException) {
-    Log.d(TAG, "BOOX auto-freeze API is unavailable", exception)
-    null
-} catch (exception: SecurityException) {
-    Log.d(TAG, "BOOX auto-freeze API is inaccessible", exception)
-    null
-} catch (error: LinkageError) {
-    Log.d(TAG, "BOOX auto-freeze API could not be linked", error)
-    null
-}
+private fun getOnyxAutoFreezeApps(): Any? =
+    try {
+        Class.forName(ONYX_EINK_HELPER_CLASS)
+            .getMethod(GET_AUTO_FREEZE_APPS_METHOD)
+            .invoke(null)
+    } catch (exception: ReflectiveOperationException) {
+        Log.d(TAG, "BOOX auto-freeze API is unavailable", exception)
+        null
+    } catch (exception: SecurityException) {
+        Log.d(TAG, "BOOX auto-freeze API is inaccessible", exception)
+        null
+    } catch (error: LinkageError) {
+        Log.d(TAG, "BOOX auto-freeze API could not be linked", error)
+        null
+    }
 
-internal fun isPackageAutoFrozen(autoFreezeApps: Any?, packageName: String): Boolean? = when (autoFreezeApps) {
-    is Collection<*> -> autoFreezeApps.asPackageNames()?.contains(packageName)
-    is Array<*> -> autoFreezeApps.asList().asPackageNames()?.contains(packageName)
-    else -> null
-}
+internal fun isPackageAutoFrozen(autoFreezeApps: Any?, packageName: String): Boolean? =
+    when (autoFreezeApps) {
+        is Collection<*> -> autoFreezeApps.asPackageNames()?.contains(packageName)
+        is Array<*> -> autoFreezeApps.asList().asPackageNames()?.contains(packageName)
+        else -> null
+    }
 
 private fun Collection<*>.asPackageNames(): List<String>? =
     takeIf { entries -> entries.all { it is String } }?.filterIsInstance<String>()

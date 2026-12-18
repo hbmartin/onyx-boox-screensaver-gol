@@ -134,7 +134,10 @@ private fun SettingsOptions(
 }
 
 @Composable
-private fun OrientationOption(settings: GolSettings, onSettingsChange: (GolSettings) -> Unit) {
+private fun OrientationOption(
+    settings: GolSettings,
+    onSettingsChange: (GolSettings) -> Unit,
+) {
     RisoOptionGroup(
         label = stringResource(R.string.orientation_label),
         options = listOf(

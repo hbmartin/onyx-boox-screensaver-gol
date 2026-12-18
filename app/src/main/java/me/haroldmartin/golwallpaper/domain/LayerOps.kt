@@ -7,11 +7,12 @@ object LayerOps {
     fun addDefault(layers: List<Layer>, nextColor: Int = nextUnusedColor(layers)): List<Layer> =
         layers + Layer(fgColor = nextColor)
 
-    fun removeAt(layers: List<Layer>, index: Int): List<Layer> = if (layers.size <= 1 || index !in layers.indices) {
-        layers
-    } else {
-        layers.filterIndexed { layerIndex, _ -> layerIndex != index }
-    }
+    fun removeAt(layers: List<Layer>, index: Int): List<Layer> =
+        if (layers.size <= 1 || index !in layers.indices) {
+            layers
+        } else {
+            layers.filterIndexed { layerIndex, _ -> layerIndex != index }
+        }
 
     fun moveUp(layers: List<Layer>, index: Int): List<Layer> = swap(layers, index, index - 1)
 
@@ -21,10 +22,13 @@ object LayerOps {
         updateAt(layers, index) { layer -> layer.copy(isEnabled = isEnabled) }
 
     @Suppress("NoCallbacksInFunctions")
-    fun updateAt(layers: List<Layer>, index: Int, transform: (Layer) -> Layer): List<Layer> =
-        layers.mapIndexed { layerIndex, layer ->
-            if (layerIndex == index) transform(layer) else layer
-        }
+    fun updateAt(
+        layers: List<Layer>,
+        index: Int,
+        transform: (Layer) -> Layer,
+    ): List<Layer> = layers.mapIndexed { layerIndex, layer ->
+        if (layerIndex == index) transform(layer) else layer
+    }
 
     fun nextUnusedColor(layers: List<Layer>): Int {
         val usedColors = layers.map(Layer::fgColor).toSet()
