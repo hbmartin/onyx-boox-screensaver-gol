@@ -49,7 +49,7 @@ This project uses Kotlin and Jetpack Compose with **no** 3rd party dependencies 
 1.  Fork the repository and `git clone`
 2.  Create a new branch `git checkout -b cool-feature-name`
 3.  Open in Android Studio, sync Gradle, and start hacking!
-4.  Ensure checks are passing by running `./gradlew detektMain`
+4.  Ensure checks are passing by running `./gradlew detektMain`. The detekt IDE plugin is turned off for this project: it bundles detekt 1.23.8 and can't read the detekt 2 config, so the Gradle task is the check.
 5.  Commit your changes `git commit -am 'Description of what changed'`
 6.  Push to the branch `git push origin head`
 7.  Create a new [Pull Request](https://github.com/hbmartin/onyx-boox-screensaver-gol/pulls)

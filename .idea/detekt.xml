@@ -7,7 +7,7 @@
         <option value="$PROJECT_DIR$/config/detekt/detekt.yml" />
       </list>
     </option>
-    <option name="enableDetekt" value="true" />
+    <option name="enableDetekt" value="false" />
     <option name="treatAsErrors" value="true" />
   </component>
 </project>
