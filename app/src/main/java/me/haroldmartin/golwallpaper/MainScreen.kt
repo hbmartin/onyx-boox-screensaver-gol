@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,7 +47,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
     val lifecycleOwner = LocalLifecycleOwner.current
     var isAutoFreezeEnabled by remember { mutableStateOf<Boolean?>(null) }
 
-    DisposableEffect(lifecycleOwner, viewModel, isOnyx, context) {
+    DisposableEffect(keys = arrayOf(lifecycleOwner, viewModel, isOnyx, context)) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) {
                 viewModel.startCalendarObservation()
@@ -66,13 +65,16 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
         }
     }
 
-    LaunchedEffect(
-        uiState.layers,
-        uiState.bgColor,
-        uiState.settings.cellSize,
-        uiState.calendarOverlaySettings,
+    DisposableEffect(
+        keys = arrayOf(
+            uiState.layers,
+            uiState.bgColor,
+            uiState.settings.cellSize,
+            uiState.calendarOverlaySettings,
+        ),
     ) {
         viewModel.resyncPreview()
+        onDispose {}
     }
 
     RisoScaffold(

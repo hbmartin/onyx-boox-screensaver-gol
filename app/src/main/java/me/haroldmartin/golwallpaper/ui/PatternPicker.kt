@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -157,6 +158,7 @@ private fun RleInput(isSelected: Boolean, onApply: (String) -> Unit) {
 }
 
 @Composable
+@ReadOnlyComposable
 private fun String?.displayName(): String = when (this) {
     null -> stringResource(R.string.random_noise)
     CUSTOM_STARTING_PATTERN -> stringResource(R.string.custom_rle)

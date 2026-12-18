@@ -2,6 +2,7 @@ package me.haroldmartin.golwallpaper.domain
 
 import java.time.Clock
 import java.time.ZoneId
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -51,6 +52,8 @@ class LoadCalendarAgenda(
                 ),
             )
         }
+    } catch (cancellation: CancellationException) {
+        throw cancellation
     } catch (_: Exception) {
         currentCoroutineContext().ensureActive()
         CalendarAgendaResult.SourcesUnavailable

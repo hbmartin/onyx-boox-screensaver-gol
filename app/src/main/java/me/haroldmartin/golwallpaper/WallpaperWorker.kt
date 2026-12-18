@@ -8,6 +8,7 @@ import me.haroldmartin.golwallpaper.data.UserDataStore.Keys
 import me.haroldmartin.golwallpaper.domain.DEFAULT_BATTERY_THRESHOLD_PCT
 import me.haroldmartin.golwallpaper.domain.isBelowBatteryThreshold
 import me.haroldmartin.golwallpaper.utils.getBatteryLevelPct
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -29,6 +30,8 @@ class WallpaperWorker(private val context: Context, workerParams: WorkerParamete
             }
             AppContainer.saveScreensaver(context, showHint = false)
             Result.success()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (e: Exception) {
             Log.e(TAG, "Error syncing data", e)
             Result.failure()

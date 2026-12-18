@@ -48,6 +48,7 @@ import me.haroldmartin.golwallpaper.utils.oriented
 import me.haroldmartin.golwallpaper.utils.renderDeviceBitmap
 import me.haroldmartin.golwallpaper.utils.toRowsCols
 import me.haroldmartin.golwallpaper.utils.width
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -389,6 +390,8 @@ class MainViewModel(
         }
         val sources = try {
             calendarRepository.getCalendars()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
             _calendarUiState.value = _calendarUiState.value.copy(
@@ -514,6 +517,8 @@ class MainViewModel(
         }
         val sources = try {
             calendarRepository.getCalendars()
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
             emptyList()
@@ -636,6 +641,8 @@ class MainViewModel(
                     state
                 }
             }
+        } catch (cancellation: CancellationException) {
+            throw cancellation
         } catch (exception: Exception) {
             currentCoroutineContext().ensureActive()
             Log.e(TAG, "Failed to render preview", exception)
@@ -772,7 +779,9 @@ internal class PreviewBufferPool(val resolution: Resolution) {
         val bitmap = Bitmap.createBitmap(resolution.width, resolution.height, Bitmap.Config.ARGB_8888)
         PreviewBuffer(index = index, bitmap = bitmap, image = bitmap.asImageBitmap())
     }
-    private val renderingIndices = mutableSetOf<Int>()
+
+    @Suppress("AvoidVarsExceptWithDelegate")
+    private var renderingIndices: Set<Int> = emptySet()
 
     @Suppress("AvoidVarsExceptWithDelegate")
     private var displayedIndex: Int? = null
@@ -794,13 +803,14 @@ internal class PreviewBufferPool(val resolution: Resolution) {
 
     fun publish(buffer: PreviewBuffer, frameId: Long): PreviewFrame = synchronized(lock) {
         check(!isRecycled) { "Preview buffer pool was recycled" }
-        check(renderingIndices.remove(buffer.index)) { "Preview buffer was not acquired" }
+        check(buffer.index in renderingIndices) { "Preview buffer was not acquired" }
+        renderingIndices = renderingIndices - buffer.index
         PreviewFrame(id = frameId, image = buffer.image, bufferIndex = buffer.index)
             .also { frame -> pendingFrame = frame }
     }
 
     fun release(buffer: PreviewBuffer) {
-        synchronized(lock) { renderingIndices.remove(buffer.index) }
+        synchronized(lock) { renderingIndices = renderingIndices - buffer.index }
     }
 
     fun markPresented(frameId: Long): Boolean = synchronized(lock) {
@@ -815,7 +825,7 @@ internal class PreviewBufferPool(val resolution: Resolution) {
     fun recycle() = synchronized(lock) {
         if (isRecycled) return@synchronized
         isRecycled = true
-        renderingIndices.clear()
+        renderingIndices = emptySet()
         displayedIndex = null
         pendingFrame = null
         buffers.forEach { buffer -> buffer.bitmap.recycle() }

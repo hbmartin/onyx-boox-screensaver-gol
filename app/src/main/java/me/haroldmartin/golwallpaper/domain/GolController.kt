@@ -203,11 +203,11 @@ private fun Array<BooleanArray>.countDeadEdgeNeighbours(
 
 @Suppress("AvoidVarsExceptWithDelegate")
 private fun BooleanArray.compress(): String {
-    if (this.isEmpty()) return ""
+    val isFirstAlive = firstOrNull() ?: return ""
 
     val result = StringBuilder()
     var count = 1
-    var currentChar = this[0].asChar()
+    var currentChar = isFirstAlive.asChar()
 
     for (i in 1 until this.size) {
         if (this[i].asChar() == currentChar) {
@@ -250,7 +250,7 @@ private fun centerPattern(
     require(initialPattern.size <= rows) {
         "Initial shape is too tall (${initialPattern.size} > $rows)"
     }
-    require(initialPattern[0].isNotEmpty()) { "Initial shape has 0 width columns" }
+    require(initialPattern.firstOrNull()?.isNotEmpty() == true) { "Initial shape has 0 width columns" }
 
     val height = initialPattern.size
     val width = requireNotNull(initialPattern.maxOfOrNull { it.size })
