@@ -34,13 +34,16 @@ class UserDataStore(private val dataStore: DataStore<Preferences>) {
 
     operator fun <T : Any> get(key: Keys<T>): Flow<T?> = dataStore.data.map { it[key.prefsKey] }
 
+    // edit() suspends, but detekt 1.23.8 can't read datastore 1.3.0's Kotlin 2.2 metadata, so it misses that.
+    @Suppress("RedundantSuspendModifier")
     suspend operator fun <T : Any> set(key: Keys<T>, value: T) {
         dataStore.edit { preferences ->
             preferences[key.prefsKey] = value
         }
     }
 
-    @Suppress("NoCallbacksInFunctions")
+    // edit() suspends, but detekt 1.23.8 can't read datastore 1.3.0's Kotlin 2.2 metadata, so it misses that.
+    @Suppress("NoCallbacksInFunctions", "RedundantSuspendModifier")
     suspend fun <T : Any> update(key: Keys<T>, transform: (T?) -> T) {
         dataStore.edit { preferences ->
             preferences[key.prefsKey] = transform(preferences[key.prefsKey])
