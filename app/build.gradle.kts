@@ -9,7 +9,12 @@ plugins {
 
 android {
     namespace = "me.haroldmartin.golwallpaper"
-    compileSdk = 37
+    // Compose 1.13.1's AARs require compileSdk 37.1 or later.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "me.haroldmartin.golwallpaper"
@@ -48,7 +53,7 @@ kotlin {
 
 dependencies {
 
-    implementation(project(":eink-ui"))
+    implementation(libs.riso.compose)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.preferences)

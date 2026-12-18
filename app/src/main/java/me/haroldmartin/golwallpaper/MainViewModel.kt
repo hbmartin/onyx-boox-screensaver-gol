@@ -35,9 +35,8 @@ import me.haroldmartin.golwallpaper.domain.resetPattern
 import me.haroldmartin.golwallpaper.domain.setEnabled
 import me.haroldmartin.golwallpaper.domain.setFgColor
 import me.haroldmartin.golwallpaper.domain.setRule
-import me.haroldmartin.golwallpaper.ui.theme.ALL_COLORS
 import me.haroldmartin.golwallpaper.ui.theme.RANDOM_COLOR
-import me.haroldmartin.golwallpaper.ui.theme.chooseRandom
+import me.haroldmartin.golwallpaper.ui.theme.randomPaletteArgb
 import me.haroldmartin.golwallpaper.utils.DeviceOverlays
 import me.haroldmartin.golwallpaper.utils.RenderLayer
 import me.haroldmartin.golwallpaper.utils.RenderStats
@@ -723,7 +722,7 @@ class MainViewModel(
     }
 
     private fun resolvePreviewColor(color: Int, except: Set<Int>): Int =
-        if (color == RANDOM_COLOR) ALL_COLORS.chooseRandom(except).color.toArgb() else color
+        if (color == RANDOM_COLOR) randomPaletteArgb(except) else color
 }
 
 private data class PreviewLayer(

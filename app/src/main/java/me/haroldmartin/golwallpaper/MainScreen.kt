@@ -20,9 +20,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import me.haroldmartin.einkui.EinkButton
-import me.haroldmartin.einkui.EinkLink
-import me.haroldmartin.einkui.EinkSettingsScreen
 import me.haroldmartin.golwallpaper.ui.CalendarSection
 import me.haroldmartin.golwallpaper.ui.CalendarSectionCallbacks
 import me.haroldmartin.golwallpaper.ui.FullScreenPreview
@@ -33,6 +30,9 @@ import me.haroldmartin.golwallpaper.ui.SettingsPanel
 import me.haroldmartin.golwallpaper.utils.isOnyxAutoFreezeEnabled
 import me.haroldmartin.golwallpaper.utils.isOnyxDevice
 import me.haroldmartin.golwallpaper.utils.openOnyxFreezeSettings
+import me.haroldmartin.riso.RisoButton
+import me.haroldmartin.riso.RisoLink
+import me.haroldmartin.riso.RisoScaffold
 
 private val PREVIEW_FAB_CLEARANCE = 80.dp
 
@@ -75,13 +75,13 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
         viewModel.resyncPreview()
     }
 
-    EinkSettingsScreen(
+    RisoScaffold(
         floatingActionButton = {
             PreviewFloatingActionButton(onClick = viewModel::openPreview)
         },
         primaryPane = {
             if (isOnyx && isAutoFreezeEnabled != false) {
-                EinkLink(
+                RisoLink(
                     text = stringResource(R.string.freeze_alert),
                     onClick = {
                         openOnyxFreezeSettings(context)
@@ -133,7 +133,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                     },
                 ),
             )
-            EinkButton(
+            RisoButton(
                 onClick = { viewModel.openIssues(context) },
             ) {
                 Text(stringResource(R.string.report_issue))

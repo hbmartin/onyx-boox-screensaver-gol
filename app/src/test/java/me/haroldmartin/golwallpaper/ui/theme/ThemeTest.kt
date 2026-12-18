@@ -11,7 +11,7 @@ private const val LUMINANCE_OFFSET = 0.05f
 class ThemeTest {
     @Test
     fun `primary action color contrasts with pale surfaces`() {
-        val colorScheme = me.haroldmartin.einkui.EinkThemeDefaults.colors
+        val colorScheme = me.haroldmartin.riso.RisoThemeDefaults.colors
         val backgrounds = listOf(
             colorScheme.background,
             colorScheme.surface,

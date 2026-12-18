@@ -16,43 +16,43 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import me.haroldmartin.einkui.EinkColorChoice
-import me.haroldmartin.einkui.EinkColorChooser
-import me.haroldmartin.einkui.EinkDisclosureRow
-import me.haroldmartin.einkui.EinkPaletteColor
-import me.haroldmartin.einkui.EinkTheme
 import me.haroldmartin.golwallpaper.R
 import me.haroldmartin.golwallpaper.ui.theme.RANDOM_COLOR
+import me.haroldmartin.riso.RisoColorChoice
+import me.haroldmartin.riso.RisoColorChooser
+import me.haroldmartin.riso.RisoDisclosureRow
+import me.haroldmartin.riso.RisoPaletteColor
+import me.haroldmartin.riso.RisoTheme
 
 @Composable
 @Suppress("MultipleEmitters")
 fun ColorPicker(label: String, selectedColor: Int, onClick: (Int) -> Unit) {
     var isPaletteVisible by remember { mutableStateOf(false) }
-    val selectedChoice = selectedColor.toEinkColorChoice()
+    val selectedChoice = selectedColor.toRisoColorChoice()
 
-    EinkDisclosureRow(
+    RisoDisclosureRow(
         expanded = isPaletteVisible,
         onExpandedChange = { isPaletteVisible = it },
     ) {
         Text(
-            modifier = Modifier.padding(horizontal = EinkTheme.spacing.small),
+            modifier = Modifier.padding(horizontal = RisoTheme.spacing.small),
             fontWeight = FontWeight.Bold,
             text = label,
         )
         if (selectedColor != RANDOM_COLOR) {
             Box(
                 modifier = Modifier
-                    .size(EinkTheme.spacing.medium)
+                    .size(RisoTheme.spacing.medium)
                     .background(Color(selectedColor))
-                    .border(EinkTheme.borders.standard, EinkTheme.colors.outline),
+                    .border(RisoTheme.borders.standard, RisoTheme.colors.outline),
             )
         } else {
             Text(stringResource(R.string.random))
         }
     }
     if (isPaletteVisible) {
-        Box(modifier = Modifier.padding(start = EinkTheme.spacing.medium)) {
-            EinkColorChooser(
+        Box(modifier = Modifier.padding(start = RisoTheme.spacing.medium)) {
+            RisoColorChooser(
                 selection = selectedChoice,
                 onSelectionChange = { choice -> onClick(choice.toPersistedColor()) },
             )
@@ -60,15 +60,15 @@ fun ColorPicker(label: String, selectedColor: Int, onClick: (Int) -> Unit) {
     }
 }
 
-private fun Int.toEinkColorChoice(): EinkColorChoice? = if (this == RANDOM_COLOR) {
-    EinkColorChoice.Random
+private fun Int.toRisoColorChoice(): RisoColorChoice? = if (this == RANDOM_COLOR) {
+    RisoColorChoice.Random
 } else {
-    EinkPaletteColor.entries
+    RisoPaletteColor.entries
         .firstOrNull { paletteColor -> paletteColor.color.toArgb() == this }
-        ?.let(EinkColorChoice::Palette)
+        ?.let(RisoColorChoice::Palette)
 }
 
-private fun EinkColorChoice.toPersistedColor(): Int = when (this) {
-    is EinkColorChoice.Palette -> value.color.toArgb()
-    EinkColorChoice.Random -> RANDOM_COLOR
+private fun RisoColorChoice.toPersistedColor(): Int = when (this) {
+    is RisoColorChoice.Palette -> value.color.toArgb()
+    RisoColorChoice.Random -> RANDOM_COLOR
 }

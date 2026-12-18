@@ -1,6 +1,5 @@
 package me.haroldmartin.golwallpaper.ui
 
-import android.view.View
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -26,21 +24,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import me.haroldmartin.einkui.EinkButton
-import me.haroldmartin.einkui.EinkFloatingActionButton
-import me.haroldmartin.einkui.EinkTheme
 import me.haroldmartin.golwallpaper.PreviewFrame
 import me.haroldmartin.golwallpaper.PreviewUiState
 import me.haroldmartin.golwallpaper.R
+import me.haroldmartin.riso.RisoButton
+import me.haroldmartin.riso.RisoFloatingActionButton
+import me.haroldmartin.riso.RisoHideSystemBars
+import me.haroldmartin.riso.RisoTheme
 import kotlinx.coroutines.delay
 
 internal const val PREVIEW_BUTTON_TAG = "preview_button"
@@ -51,7 +45,7 @@ internal const val PREVIEW_CONTROLS_TIMEOUT_MILLIS = 3000L
 
 @Composable
 internal fun PreviewFloatingActionButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    EinkFloatingActionButton(
+    RisoFloatingActionButton(
         onClick = onClick,
         modifier = modifier
             .testTag(PREVIEW_BUTTON_TAG),
@@ -79,7 +73,7 @@ internal fun FullScreenPreview(
             decorFitsSystemWindows = false,
         ),
     ) {
-        HideDialogSystemBars()
+        RisoHideSystemBars()
         FullScreenPreviewContent(
             state = state,
             onDismiss = onDismiss,
@@ -175,22 +169,22 @@ private fun BoxScope.PreviewControls(
     onResync: () -> Unit,
     onInteraction: () -> Unit,
 ) {
-    EinkButton(
+    RisoButton(
         onClick = onDismiss,
         modifier = Modifier
             .align(Alignment.TopEnd)
-            .padding(EinkTheme.spacing.medium),
+            .padding(RisoTheme.spacing.medium),
     ) {
         Text(stringResource(R.string.preview_close))
     }
     Row(
         modifier = Modifier
             .align(Alignment.BottomCenter)
-            .padding(EinkTheme.spacing.medium)
+            .padding(RisoTheme.spacing.medium)
             .testTag(PREVIEW_CONTROLS_TAG),
-        horizontalArrangement = Arrangement.spacedBy(EinkTheme.spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(RisoTheme.spacing.medium),
     ) {
-        EinkButton(
+        RisoButton(
             onClick = {
                 onInteraction()
                 onPlayPause()
@@ -199,7 +193,7 @@ private fun BoxScope.PreviewControls(
         ) {
             Text(stringResource(if (state.isPlaying) R.string.preview_pause else R.string.preview_play))
         }
-        EinkButton(
+        RisoButton(
             onClick = {
                 onInteraction()
                 onStep()
@@ -208,7 +202,7 @@ private fun BoxScope.PreviewControls(
         ) {
             Text(stringResource(R.string.preview_step))
         }
-        EinkButton(
+        RisoButton(
             onClick = {
                 onInteraction()
                 onResync()
@@ -216,42 +210,6 @@ private fun BoxScope.PreviewControls(
             enabled = !state.isRendering,
         ) {
             Text(stringResource(R.string.preview_resync))
-        }
-    }
-}
-
-@Composable
-@Suppress("AvoidVarsExceptWithDelegate")
-private fun HideDialogSystemBars() {
-    val view = LocalView.current
-    DisposableEffect(view) {
-        var controller: WindowInsetsControllerCompat? = null
-
-        fun hideSystemBars(attachedView: View) {
-            val window = (attachedView.parent as? DialogWindowProvider)?.window ?: return
-            controller = WindowCompat.getInsetsController(window, attachedView).also { insetsController ->
-                insetsController.systemBarsBehavior =
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                insetsController.hide(WindowInsetsCompat.Type.systemBars())
-            }
-        }
-
-        val listener = object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(attachedView: View) {
-                hideSystemBars(attachedView)
-            }
-
-            override fun onViewDetachedFromWindow(detachedView: View) = Unit
-        }
-
-        view.addOnAttachStateChangeListener(listener)
-        if (view.isAttachedToWindow) {
-            hideSystemBars(view)
-        }
-
-        onDispose {
-            view.removeOnAttachStateChangeListener(listener)
-            controller?.show(WindowInsetsCompat.Type.systemBars())
         }
     }
 }
