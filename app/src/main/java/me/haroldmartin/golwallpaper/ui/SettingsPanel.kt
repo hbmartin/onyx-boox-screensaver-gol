@@ -12,15 +12,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import me.haroldmartin.einkui.EinkExpandableSection
-import me.haroldmartin.einkui.EinkOptionGroup
-import me.haroldmartin.einkui.EinkSwitchRow
-import me.haroldmartin.einkui.EinkTheme
 import me.haroldmartin.golwallpaper.R
 import me.haroldmartin.golwallpaper.domain.GolSettings
 import me.haroldmartin.golwallpaper.domain.OutputOrientation
 import me.haroldmartin.golwallpaper.domain.RulePreset
 import me.haroldmartin.golwallpaper.domain.WallpaperTarget
+import me.haroldmartin.riso.RisoExpandableSection
+import me.haroldmartin.riso.RisoOptionGroup
+import me.haroldmartin.riso.RisoSwitchRow
+import me.haroldmartin.riso.RisoTheme
 
 @Suppress("MagicNumber")
 private val CELL_SIZES = listOf(5, 10, 20, 40)
@@ -44,7 +44,7 @@ fun SettingsPanel(
 ) {
     var areSettingsVisible by remember { mutableStateOf(false) }
 
-    EinkExpandableSection(
+    RisoExpandableSection(
         expanded = areSettingsVisible,
         onExpandedChange = { areSettingsVisible = it },
         modifier = modifier,
@@ -53,7 +53,7 @@ fun SettingsPanel(
                 text = stringResource(R.string.settings),
                 modifier = Modifier.weight(1f),
                 fontWeight = FontWeight.Bold,
-                style = EinkTheme.typography.title,
+                style = RisoTheme.typography.title,
             )
         },
     ) {
@@ -75,41 +75,41 @@ private fun SettingsOptions(
     onBackgroundColorChange: (Int) -> Unit,
     onSettingsChange: (GolSettings) -> Unit,
 ) = Column(
-    modifier = Modifier.padding(start = EinkTheme.spacing.medium),
-    verticalArrangement = Arrangement.spacedBy(EinkTheme.spacing.small),
+    modifier = Modifier.padding(start = RisoTheme.spacing.medium),
+    verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
 ) {
     ColorPicker(
         label = stringResource(R.string.bg_color),
         selectedColor = backgroundColor,
         onClick = onBackgroundColorChange,
     )
-    OptionRow(
+    RisoOptionGroup(
         label = stringResource(R.string.cell_size_label),
         options = CELL_SIZES.map { size ->
             stringResource(R.string.pixels_format, size) to size
         },
         selected = settings.cellSize,
-        onSelect = { size -> onSettingsChange(settings.copy(cellSize = size)) },
+        onSelectionChange = { size -> onSettingsChange(settings.copy(cellSize = size)) },
     )
     OrientationOption(settings = settings, onSettingsChange = onSettingsChange)
-    OptionRow(
+    RisoOptionGroup(
         label = stringResource(R.string.update_interval_label),
         options = UPDATE_INTERVALS_MINS.map { mins ->
             intervalLabel(mins) to mins
         },
         selected = settings.updateIntervalMins,
-        onSelect = { mins -> onSettingsChange(settings.copy(updateIntervalMins = mins)) },
+        onSelectionChange = { mins -> onSettingsChange(settings.copy(updateIntervalMins = mins)) },
     )
-    OptionRow(
+    RisoOptionGroup(
         label = stringResource(R.string.battery_threshold_label),
         options = BATTERY_THRESHOLDS.map { pct ->
             batteryThresholdLabel(pct) to pct
         },
         selected = settings.batteryThresholdPct,
-        onSelect = { pct -> onSettingsChange(settings.copy(batteryThresholdPct = pct)) },
+        onSelectionChange = { pct -> onSettingsChange(settings.copy(batteryThresholdPct = pct)) },
     )
     if (showWallpaperTarget) {
-        OptionRow(
+        RisoOptionGroup(
             label = stringResource(R.string.wallpaper_target_label),
             options = listOf(
                 stringResource(R.string.target_lock) to WallpaperTarget.LOCK,
@@ -117,7 +117,7 @@ private fun SettingsOptions(
                 stringResource(R.string.target_both) to WallpaperTarget.BOTH,
             ),
             selected = settings.wallpaperTarget,
-            onSelect = { target -> onSettingsChange(settings.copy(wallpaperTarget = target)) },
+            onSelectionChange = { target -> onSettingsChange(settings.copy(wallpaperTarget = target)) },
         )
     }
     SwitchRow(
@@ -137,7 +137,7 @@ private fun OrientationOption(
     settings: GolSettings,
     onSettingsChange: (GolSettings) -> Unit,
 ) {
-    OptionRow(
+    RisoOptionGroup(
         label = stringResource(R.string.orientation_label),
         options = listOf(
             stringResource(R.string.orientation_auto) to OutputOrientation.AUTO,
@@ -145,7 +145,7 @@ private fun OrientationOption(
             stringResource(R.string.orientation_landscape) to OutputOrientation.LANDSCAPE,
         ),
         selected = settings.outputOrientation,
-        onSelect = { orientation ->
+        onSelectionChange = { orientation ->
             onSettingsChange(settings.copy(outputOrientation = orientation))
         },
     )
@@ -153,7 +153,7 @@ private fun OrientationOption(
 
 @Composable
 private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    EinkSwitchRow(checked = checked, onCheckedChange = onCheckedChange) {
+    RisoSwitchRow(checked = checked, onCheckedChange = onCheckedChange) {
         Text(label)
     }
 }
@@ -181,21 +181,4 @@ private fun intervalLabel(mins: Long): String = if (mins < MINS_PER_HOUR) {
     stringResource(R.string.minutes_format, mins)
 } else {
     stringResource(R.string.hours_format, mins / MINS_PER_HOUR)
-}
-
-@Composable
-internal fun <T> OptionRow(
-    label: String?,
-    options: List<Pair<String, T>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-) {
-    val selectedOption = options.firstOrNull { (_, value) -> value == selected } ?: return
-    EinkOptionGroup(
-        options = options,
-        selected = selectedOption,
-        onSelectionChange = { (_, value) -> onSelect(value) },
-        label = label,
-        optionLabel = { option -> option.first },
-    )
 }

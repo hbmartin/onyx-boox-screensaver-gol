@@ -67,4 +67,4 @@ This project uses Kotlin and Jetpack Compose with **no** 3rd party dependencies 
 * Inspiration from [WanderWall by fmeyer](https://github.com/fmeyer/WanderWall)
 
 ## ⚖️ License
-[MIT License](LICENSE.txt) with addendum: it's legally required for you to do at least one of have fun with this or report an issue explaining why not, no takesies backsies.
+[GNU General Public License v3.0](LICENSE.txt)

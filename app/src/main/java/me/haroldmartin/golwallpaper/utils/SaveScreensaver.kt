@@ -19,9 +19,8 @@ import me.haroldmartin.golwallpaper.domain.Layer
 import me.haroldmartin.golwallpaper.domain.LoadCalendarAgenda
 import me.haroldmartin.golwallpaper.domain.OutputOrientation
 import me.haroldmartin.golwallpaper.domain.WallpaperTarget
-import me.haroldmartin.golwallpaper.ui.theme.ALL_COLORS
 import me.haroldmartin.golwallpaper.ui.theme.RANDOM_COLOR
-import me.haroldmartin.golwallpaper.ui.theme.chooseRandom
+import me.haroldmartin.golwallpaper.ui.theme.randomPaletteArgb
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -219,7 +218,7 @@ class SaveScreensaver(
     )
 
     private fun resolveColor(color: Int, except: Set<Int>): Int = if (color == RANDOM_COLOR) {
-        ALL_COLORS.chooseRandom(except).color.toArgb()
+        randomPaletteArgb(except)
     } else {
         color
     }

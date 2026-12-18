@@ -22,13 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import me.haroldmartin.einkui.EinkButton
-import me.haroldmartin.einkui.EinkButtonEmphasis
-import me.haroldmartin.einkui.EinkCheckboxRow
-import me.haroldmartin.einkui.EinkExpandableSection
-import me.haroldmartin.einkui.EinkPickerDialog
-import me.haroldmartin.einkui.EinkSwitchRow
-import me.haroldmartin.einkui.EinkTheme
 import me.haroldmartin.golwallpaper.CalendarUiIssue
 import me.haroldmartin.golwallpaper.CalendarUiState
 import me.haroldmartin.golwallpaper.R
@@ -37,6 +30,14 @@ import me.haroldmartin.golwallpaper.domain.CalendarOverlaySettings
 import me.haroldmartin.golwallpaper.domain.CalendarSource
 import me.haroldmartin.golwallpaper.domain.OverlayCorner
 import me.haroldmartin.golwallpaper.domain.OverlaySize
+import me.haroldmartin.riso.RisoButton
+import me.haroldmartin.riso.RisoButtonEmphasis
+import me.haroldmartin.riso.RisoCheckboxRow
+import me.haroldmartin.riso.RisoExpandableSection
+import me.haroldmartin.riso.RisoOptionGroup
+import me.haroldmartin.riso.RisoPickerDialog
+import me.haroldmartin.riso.RisoSwitchRow
+import me.haroldmartin.riso.RisoTheme
 
 private val CALENDAR_LIST_MAX_HEIGHT = 360.dp
 
@@ -67,7 +68,7 @@ fun CalendarSection(
         }
     }
 
-    EinkExpandableSection(
+    RisoExpandableSection(
         expanded = isExpanded,
         onExpandedChange = { isExpanded = it },
         modifier = modifier,
@@ -76,7 +77,7 @@ fun CalendarSection(
                 text = stringResource(R.string.calendar_section_title),
                 modifier = Modifier.weight(1f),
                 fontWeight = FontWeight.Bold,
-                style = EinkTheme.typography.title,
+                style = RisoTheme.typography.title,
             )
         },
     ) {
@@ -110,21 +111,21 @@ private fun CalendarOptions(
     onOpenPicker: () -> Unit,
     onSettingsChange: (CalendarOverlaySettings) -> Unit,
 ) = Column(
-    modifier = Modifier.padding(start = EinkTheme.spacing.medium),
-    verticalArrangement = Arrangement.spacedBy(EinkTheme.spacing.small),
+    modifier = Modifier.padding(start = RisoTheme.spacing.medium),
+    verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
 ) {
-    EinkSwitchRow(checked = settings.isEnabled, onCheckedChange = onEnabledChange) {
+    RisoSwitchRow(checked = settings.isEnabled, onCheckedChange = onEnabledChange) {
         Text(stringResource(R.string.calendar_enable))
     }
     if (uiState.issue != null) Text(text = uiState.issue.displayText())
     if (settings.isEnabled) {
-        EinkButton(onClick = onOpenPicker, emphasis = EinkButtonEmphasis.Strong) {
+        RisoButton(onClick = onOpenPicker, emphasis = RisoButtonEmphasis.Strong) {
             val selectedNames = uiState.sources
                 .filter { source -> source.id in settings.selectedCalendarIds }
                 .joinToString { source -> source.displayName }
             Text(selectedNames.ifEmpty { stringResource(R.string.calendar_choose) })
         }
-        OptionRow(
+        RisoOptionGroup(
             label = stringResource(R.string.calendar_horizon),
             options = listOf(
                 stringResource(R.string.calendar_horizon_today) to CalendarHorizon.TODAY,
@@ -132,9 +133,9 @@ private fun CalendarOptions(
                 stringResource(R.string.calendar_horizon_7_days) to CalendarHorizon.NEXT_7_DAYS,
             ),
             selected = settings.horizon,
-            onSelect = { horizon -> onSettingsChange(settings.copy(horizon = horizon)) },
+            onSelectionChange = { horizon -> onSettingsChange(settings.copy(horizon = horizon)) },
         )
-        OptionRow(
+        RisoOptionGroup(
             label = stringResource(R.string.calendar_position),
             options = listOf(
                 stringResource(R.string.calendar_top_left) to OverlayCorner.TOP_LEFT,
@@ -143,9 +144,9 @@ private fun CalendarOptions(
                 stringResource(R.string.calendar_bottom_right) to OverlayCorner.BOTTOM_RIGHT,
             ),
             selected = settings.corner,
-            onSelect = { corner -> onSettingsChange(settings.copy(corner = corner)) },
+            onSelectionChange = { corner -> onSettingsChange(settings.copy(corner = corner)) },
         )
-        OptionRow(
+        RisoOptionGroup(
             label = stringResource(R.string.calendar_size),
             options = listOf(
                 stringResource(R.string.calendar_small) to OverlaySize.SMALL,
@@ -153,7 +154,7 @@ private fun CalendarOptions(
                 stringResource(R.string.calendar_large) to OverlaySize.LARGE,
             ),
             selected = settings.size,
-            onSelect = { size -> onSettingsChange(settings.copy(size = size)) },
+            onSelectionChange = { size -> onSettingsChange(settings.copy(size = size)) },
         )
     }
 }
@@ -166,7 +167,7 @@ private fun CalendarPickerDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    EinkPickerDialog(
+    RisoPickerDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.calendar_choose)) },
         primaryPane = {
@@ -181,12 +182,12 @@ private fun CalendarPickerDialog(
             }
         },
         confirmButton = {
-            EinkButton(onClick = onConfirm, emphasis = EinkButtonEmphasis.Strong) {
+            RisoButton(onClick = onConfirm, emphasis = RisoButtonEmphasis.Strong) {
                 Text(stringResource(R.string.calendar_done))
             }
         },
         dismissButton = {
-            EinkButton(onClick = onDismiss) { Text(stringResource(R.string.calendar_cancel)) }
+            RisoButton(onClick = onDismiss) { Text(stringResource(R.string.calendar_cancel)) }
         },
     )
 }
@@ -197,10 +198,10 @@ private fun CalendarSourceRow(
     isSelected: Boolean,
     onToggle: () -> Unit,
 ) {
-    EinkCheckboxRow(
+    RisoCheckboxRow(
         checked = isSelected,
         onCheckedChange = { onToggle() },
-        modifier = Modifier.padding(vertical = EinkTheme.spacing.small),
+        modifier = Modifier.padding(vertical = RisoTheme.spacing.small),
     ) {
         Column {
             Text(source.displayName, fontWeight = FontWeight.Bold)

@@ -1,13 +1,11 @@
 package me.haroldmartin.golwallpaper.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,30 +14,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import me.haroldmartin.einkui.EinkCard
-import me.haroldmartin.einkui.EinkDisclosureRow
-import me.haroldmartin.einkui.EinkIconButton
-import me.haroldmartin.einkui.EinkTheme
 import me.haroldmartin.golwallpaper.R
 import me.haroldmartin.golwallpaper.domain.Layer
 import me.haroldmartin.golwallpaper.domain.RulePreset
+import me.haroldmartin.riso.RisoCard
+import me.haroldmartin.riso.RisoDisclosureRow
+import me.haroldmartin.riso.RisoGlyph
+import me.haroldmartin.riso.RisoGlyphs
+import me.haroldmartin.riso.RisoIconButton
+import me.haroldmartin.riso.RisoOptionGroup
+import me.haroldmartin.riso.RisoTheme
 
 private val LAYER_ACTION_BUTTON_SIZE = 48.dp
 private val LAYER_ACTION_ICON_SIZE = 28.dp
 private val LAYER_ACTION_STROKE_WIDTH = 4.dp
-
-private enum class LayerActionIcon {
-    UP,
-    DOWN,
-    REMOVE,
-}
 
 @Composable
 fun LayerCard(
@@ -51,12 +44,12 @@ fun LayerCard(
 ) {
     var isExpanded by remember { mutableStateOf(false) }
 
-    EinkCard(
+    RisoCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(EinkTheme.spacing.small),
-            verticalArrangement = Arrangement.spacedBy(EinkTheme.spacing.small),
+            modifier = Modifier.padding(RisoTheme.spacing.small),
+            verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
         ) {
             LayerHeader(
                 index = index,
@@ -67,8 +60,8 @@ fun LayerCard(
             )
             if (isExpanded) {
                 Column(
-                    modifier = Modifier.padding(start = EinkTheme.spacing.medium),
-                    verticalArrangement = Arrangement.spacedBy(EinkTheme.spacing.small),
+                    modifier = Modifier.padding(start = RisoTheme.spacing.medium),
+                    verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.small),
                 ) {
                     ColorPicker(
                         label = stringResource(R.string.fg_color),
@@ -101,32 +94,32 @@ private fun LayerHeader(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EinkDisclosureRow(
+        RisoDisclosureRow(
             expanded = isExpanded,
             onExpandedChange = { onToggleExpansion() },
             modifier = Modifier.weight(1f),
         ) {
             Text(
                 text = stringResource(R.string.layer_number, index + 1),
-                modifier = Modifier.padding(horizontal = EinkTheme.spacing.small),
+                modifier = Modifier.padding(horizontal = RisoTheme.spacing.small),
                 fontWeight = FontWeight.Bold,
-                style = EinkTheme.typography.title,
+                style = RisoTheme.typography.title,
             )
         }
         LayerIconButton(
-            icon = LayerActionIcon.UP,
+            glyph = RisoGlyphs.ArrowUp,
             description = stringResource(R.string.move_layer_up),
             enabled = index > 0,
             onClick = callbacks.onMoveUp,
         )
         LayerIconButton(
-            icon = LayerActionIcon.DOWN,
+            glyph = RisoGlyphs.ArrowDown,
             description = stringResource(R.string.move_layer_down),
             enabled = index < layerCount - 1,
             onClick = callbacks.onMoveDown,
         )
         LayerIconButton(
-            icon = LayerActionIcon.REMOVE,
+            glyph = RisoGlyphs.Close,
             description = stringResource(R.string.delete_layer),
             enabled = layerCount > 1,
             onClick = callbacks.onDelete,
@@ -136,99 +129,23 @@ private fun LayerHeader(
 
 @Composable
 private fun LayerIconButton(
-    icon: LayerActionIcon,
+    glyph: RisoGlyphs,
     description: String,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    EinkIconButton(
+    RisoIconButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier
             .size(LAYER_ACTION_BUTTON_SIZE)
             .semantics { contentDescription = description },
     ) {
-        LayerActionGlyph(icon)
-    }
-}
-
-@Composable
-@Suppress("LongMethod", "MagicNumber")
-private fun LayerActionGlyph(icon: LayerActionIcon) {
-    val color = LocalContentColor.current
-    Canvas(modifier = Modifier.size(LAYER_ACTION_ICON_SIZE)) {
-        val left = size.width * 0.2f
-        val centerX = size.width * 0.5f
-        val right = size.width * 0.8f
-        val top = size.height * 0.2f
-        val centerY = size.height * 0.5f
-        val bottom = size.height * 0.8f
-        val strokeWidth = LAYER_ACTION_STROKE_WIDTH.toPx()
-
-        when (icon) {
-            LayerActionIcon.UP -> {
-                drawLine(
-                    color = color,
-                    start = Offset(centerX, bottom),
-                    end = Offset(centerX, top),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                drawLine(
-                    color = color,
-                    start = Offset(centerX, top),
-                    end = Offset(left, centerY),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                drawLine(
-                    color = color,
-                    start = Offset(centerX, top),
-                    end = Offset(right, centerY),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-            }
-            LayerActionIcon.DOWN -> {
-                drawLine(
-                    color = color,
-                    start = Offset(centerX, top),
-                    end = Offset(centerX, bottom),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                drawLine(
-                    color = color,
-                    start = Offset(centerX, bottom),
-                    end = Offset(left, centerY),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                drawLine(
-                    color = color,
-                    start = Offset(centerX, bottom),
-                    end = Offset(right, centerY),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-            }
-            LayerActionIcon.REMOVE -> {
-                drawLine(
-                    color = color,
-                    start = Offset(left, top),
-                    end = Offset(right, bottom),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-                drawLine(
-                    color = color,
-                    start = Offset(right, top),
-                    end = Offset(left, bottom),
-                    strokeWidth = strokeWidth,
-                    cap = StrokeCap.Round,
-                )
-            }
-        }
+        RisoGlyph(
+            glyph = glyph,
+            modifier = Modifier.size(LAYER_ACTION_ICON_SIZE),
+            strokeWidth = LAYER_ACTION_STROKE_WIDTH,
+        )
     }
 }
 
@@ -238,22 +155,22 @@ private fun RulePicker(selectedRule: String, onSelect: (String) -> Unit) {
     val selectedPreset = RulePreset.entries.firstOrNull { preset -> preset.rule == selectedRule }
     val selectedName = selectedPreset?.displayName() ?: selectedRule
 
-    EinkDisclosureRow(
+    RisoDisclosureRow(
         expanded = isExpanded,
         onExpandedChange = { isExpanded = it },
     ) {
         Text(
             text = stringResource(R.string.rule_selected, selectedName),
-            modifier = Modifier.padding(horizontal = EinkTheme.spacing.small),
+            modifier = Modifier.padding(horizontal = RisoTheme.spacing.small),
             fontWeight = FontWeight.Bold,
         )
     }
     if (isExpanded) {
-        OptionRow(
+        RisoOptionGroup(
             label = null,
             options = RulePreset.entries.map { preset -> preset.displayName() to preset.rule },
             selected = selectedRule,
-            onSelect = onSelect,
+            onSelectionChange = onSelect,
         )
     }
 }

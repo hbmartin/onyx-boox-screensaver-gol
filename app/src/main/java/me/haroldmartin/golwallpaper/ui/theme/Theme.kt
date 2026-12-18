@@ -1,9 +1,9 @@
 package me.haroldmartin.golwallpaper.ui.theme
 
 import androidx.compose.runtime.Composable
-import me.haroldmartin.einkui.EinkTheme
+import me.haroldmartin.riso.RisoTheme
 
 @Composable
 fun GoLWallpaperTheme(content: @Composable () -> Unit) {
-    EinkTheme(content = content)
+    RisoTheme(content = content)
 }
