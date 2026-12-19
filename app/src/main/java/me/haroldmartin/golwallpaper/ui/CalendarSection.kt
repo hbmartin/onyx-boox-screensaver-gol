@@ -6,7 +6,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -21,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import me.haroldmartin.golwallpaper.CalendarUiIssue
 import me.haroldmartin.golwallpaper.CalendarUiState
@@ -36,11 +34,10 @@ import me.haroldmartin.riso.RisoButtonEmphasis
 import me.haroldmartin.riso.RisoCheckboxRow
 import me.haroldmartin.riso.RisoExpandableSection
 import me.haroldmartin.riso.RisoOptionGroup
+import me.haroldmartin.riso.RisoPickerAction
 import me.haroldmartin.riso.RisoPickerDialog
 import me.haroldmartin.riso.RisoSwitchRow
 import me.haroldmartin.riso.RisoTheme
-
-private val CALENDAR_LIST_MAX_HEIGHT = 360.dp
 
 @Composable
 @Suppress("LongMethod")
@@ -170,9 +167,9 @@ private fun CalendarPickerDialog(
 ) {
     RisoPickerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.calendar_choose)) },
+        title = stringResource(R.string.calendar_choose),
         primaryPane = {
-            LazyColumn(modifier = Modifier.heightIn(max = CALENDAR_LIST_MAX_HEIGHT)) {
+            LazyColumn {
                 items(items = sources, key = CalendarSource::id) { source ->
                     CalendarSourceRow(
                         source = source,
@@ -182,14 +179,8 @@ private fun CalendarPickerDialog(
                 }
             }
         },
-        confirmButton = {
-            RisoButton(onClick = onConfirm, emphasis = RisoButtonEmphasis.Strong) {
-                Text(stringResource(R.string.calendar_done))
-            }
-        },
-        dismissButton = {
-            RisoButton(onClick = onDismiss) { Text(stringResource(R.string.calendar_cancel)) }
-        },
+        dismiss = RisoPickerAction(stringResource(R.string.calendar_cancel), onDismiss),
+        confirm = RisoPickerAction(stringResource(R.string.calendar_done), onConfirm),
     )
 }
 
