@@ -3,7 +3,6 @@ package me.haroldmartin.golwallpaper.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.clearText
@@ -19,10 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import me.haroldmartin.golwallpaper.R
 import me.haroldmartin.golwallpaper.domain.CUSTOM_STARTING_PATTERN
 import me.haroldmartin.golwallpaper.domain.Patterns
@@ -30,11 +27,10 @@ import me.haroldmartin.golwallpaper.domain.isParseablePattern
 import me.haroldmartin.riso.RisoButton
 import me.haroldmartin.riso.RisoChoiceButton
 import me.haroldmartin.riso.RisoDisclosureRow
+import me.haroldmartin.riso.RisoPickerAction
 import me.haroldmartin.riso.RisoPickerDialog
 import me.haroldmartin.riso.RisoTextField
 import me.haroldmartin.riso.RisoTheme
-
-private const val SCREEN_FRACTION = 0.6f
 
 @Composable
 fun PatternPicker(
@@ -73,15 +69,13 @@ private fun PatternPickerDialog(
     onSelect: (String?, String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val patternsMaxHeight = LocalConfiguration.current.screenHeightDp.dp * SCREEN_FRACTION
     RisoPickerDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reset_pattern)) },
+        title = stringResource(R.string.reset_pattern),
         primaryPane = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(RisoTheme.spacing.extraSmall),
                 modifier = Modifier
-                    .heightIn(max = patternsMaxHeight)
                     .verticalScroll(rememberScrollState())
                     .padding(start = RisoTheme.spacing.medium),
             ) {
@@ -103,11 +97,7 @@ private fun PatternPickerDialog(
                 )
             }
         },
-        dismissButton = {
-            RisoButton(onClick = onDismiss) {
-                Text(stringResource(R.string.calendar_cancel))
-            }
-        },
+        dismiss = RisoPickerAction(stringResource(R.string.calendar_cancel), onDismiss),
     )
 }
 

@@ -1,12 +1,17 @@
 package me.haroldmartin.golwallpaper
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import me.haroldmartin.golwallpaper.domain.CalendarOverlaySettings
 import me.haroldmartin.golwallpaper.domain.CalendarSource
@@ -14,12 +19,9 @@ import me.haroldmartin.golwallpaper.ui.CalendarSection
 import me.haroldmartin.golwallpaper.ui.CalendarSectionCallbacks
 import me.haroldmartin.golwallpaper.ui.theme.GoLWallpaperTheme
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class CalendarSectionTest {
@@ -27,47 +29,65 @@ class CalendarSectionTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun pickerShowsCalendarIdentityAndForwardsSelection() {
-        val toggledId = AtomicReference<Long?>()
-        val isConfirmed = AtomicBoolean(false)
-        val isDismissed = AtomicBoolean(false)
+    fun confirmingCommitsTheLastCalendar() = selectLastCalendar(confirm = true)
+
+    @Test
+    fun cancellingDiscardsTheLastCalendar() = selectLastCalendar(confirm = false)
+
+    private fun selectLastCalendar(confirm: Boolean) {
+        val sources = List(50) { index ->
+            CalendarSource(
+                id = index.toLong(),
+                displayName = "Calendar $index",
+                accountName = "person$index@example.com",
+                isPrimary = index == 0,
+            )
+        }
+        val open = mutableStateOf(true)
+        var committed = setOf(7L)
+        val draft = mutableStateOf(committed)
+        var confirmed = 0
+        var dismissed = 0
         composeRule.setContent {
             GoLWallpaperTheme {
                 CalendarSection(
                     settings = CalendarOverlaySettings(),
                     uiState = CalendarUiState(
-                        sources = listOf(
-                            CalendarSource(
-                                id = 7,
-                                displayName = "Work",
-                                accountName = "person@example.com",
-                                isPrimary = true,
-                            ),
-                        ),
-                        draftSelectedIds = setOf(7),
-                        isPickerVisible = true,
+                        sources = sources,
+                        draftSelectedIds = draft.value,
+                        isPickerVisible = open.value,
                     ),
                     callbacks = CalendarSectionCallbacks(
                         onPermissionResult = {},
                         onOpenPicker = {},
                         onDisable = {},
                         onSettingsChange = {},
-                        onToggleDraft = toggledId::set,
-                        onConfirmPicker = { isConfirmed.set(true) },
-                        onDismissPicker = { isDismissed.set(true) },
+                        onToggleDraft = { id ->
+                            draft.value = if (id in draft.value) draft.value - id else draft.value + id
+                        },
+                        onConfirmPicker = {
+                            committed = draft.value
+                            confirmed++
+                            open.value = false
+                        },
+                        onDismissPicker = {
+                            dismissed++
+                            open.value = false
+                        },
                     ),
                 )
             }
         }
-
-        composeRule.onNodeWithText("Work").assertIsDisplayed().performClick()
-        composeRule.onNodeWithText("person@example.com").assertIsDisplayed()
-        composeRule.onNodeWithText("Done").assertIsDisplayed().performClick()
-        composeRule.onNodeWithText("Cancel").assertIsDisplayed().performClick()
-
-        assertEquals(7L, toggledId.get())
-        assertTrue(isConfirmed.get())
-        assertTrue(isDismissed.get())
+        composeRule.onNode(hasScrollToIndexAction()).performScrollTo().performScrollToIndex(sources.lastIndex)
+        composeRule.onNodeWithText("person49@example.com").assertIsDisplayed()
+        composeRule.onNodeWithText("Calendar 49").assertIsDisplayed().performClick().assertIsOn()
+        composeRule.onNodeWithText(if (confirm) "Done" else "Cancel").performScrollTo().performClick()
+        composeRule.onNodeWithText("Calendar 49").assertDoesNotExist()
+        composeRule.runOnIdle {
+            assertEquals(if (confirm) 1 else 0, confirmed)
+            assertEquals(if (confirm) 0 else 1, dismissed)
+            assertEquals(if (confirm) setOf(7L, 49L) else setOf(7L), committed)
+        }
     }
 
     @Test
