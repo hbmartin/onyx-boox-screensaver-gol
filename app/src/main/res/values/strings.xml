@@ -62,6 +62,7 @@
         <item quantity="other">More than %1$d layers may update slowly on e-ink devices.</item>
     </plurals>
     <string name="calendar_section_title">Calendar overlay</string>
+    <string name="calendar_status_on">On</string>
     <string name="calendar_enable">Show upcoming calendar events</string>
     <string name="calendar_choose">Choose calendars</string>
     <string name="calendar_selected">Selected calendars:</string>

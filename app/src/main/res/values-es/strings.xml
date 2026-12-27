@@ -62,6 +62,7 @@
         <item quantity="other">Más de %1$d capas pueden actualizarse lentamente en dispositivos de tinta electrónica.</item>
     </plurals>
     <string name="calendar_section_title">Superposición de calendario</string>
+    <string name="calendar_status_on">Activado</string>
     <string name="calendar_enable">Mostrar próximos eventos</string>
     <string name="calendar_choose">Elegir calendarios</string>
     <string name="calendar_selected">Calendarios seleccionados:</string>

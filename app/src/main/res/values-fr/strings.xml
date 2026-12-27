@@ -62,6 +62,7 @@
         <item quantity="other">Plus de %1$d calques peuvent ralentir les mises à jour sur les appareils à encre électronique.</item>
     </plurals>
     <string name="calendar_section_title">Superposition du calendrier</string>
+    <string name="calendar_status_on">Activé</string>
     <string name="calendar_enable">Afficher les événements à venir</string>
     <string name="calendar_choose">Choisir les calendriers</string>
     <string name="calendar_selected">Calendriers sélectionnés :</string>

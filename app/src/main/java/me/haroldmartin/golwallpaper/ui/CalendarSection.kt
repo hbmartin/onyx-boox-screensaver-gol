@@ -4,8 +4,10 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.ContextCompat
 import me.haroldmartin.golwallpaper.CalendarUiIssue
 import me.haroldmartin.golwallpaper.CalendarUiState
@@ -48,6 +51,7 @@ fun CalendarSection(
     modifier: Modifier = Modifier,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
+    val selectedNames = selectedCalendarNames(settings, uiState.sources)
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -71,11 +75,10 @@ fun CalendarSection(
         onExpandedChange = { isExpanded = it },
         modifier = modifier,
         title = {
-            Text(
-                text = stringResource(R.string.calendar_section_title),
-                modifier = Modifier.weight(1f),
-                fontWeight = FontWeight.Bold,
-                style = RisoTheme.typography.title,
+            CalendarSectionTitle(
+                isExpanded = isExpanded,
+                isEnabled = settings.isEnabled,
+                selectedNames = selectedNames,
             )
         },
     ) {
@@ -102,6 +105,61 @@ fun CalendarSection(
 }
 
 @Composable
+private fun RowScope.CalendarSectionTitle(
+    isExpanded: Boolean,
+    isEnabled: Boolean,
+    selectedNames: String,
+) {
+    val isStatusVisible = !isExpanded && isEnabled
+    Column(modifier = Modifier.weight(1f)) {
+        Text(
+            text = stringResource(R.string.calendar_section_title),
+            fontWeight = FontWeight.Bold,
+            style = RisoTheme.typography.title,
+        )
+        if (isStatusVisible && selectedNames.isNotEmpty()) {
+            Text(
+                text = selectedNames,
+                style = RisoTheme.typography.supporting,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+    if (isStatusVisible) {
+        CalendarEnabledBadge()
+    }
+}
+
+@Composable
+private fun CalendarEnabledBadge() {
+    Text(
+        text = stringResource(R.string.calendar_status_on),
+        color = RisoTheme.colors.surface,
+        fontWeight = FontWeight.Bold,
+        style = RisoTheme.typography.label,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier
+            .background(
+                color = RisoTheme.colors.content,
+                shape = RisoTheme.shapes.control,
+            )
+            .padding(
+                horizontal = RisoTheme.spacing.small,
+                vertical = RisoTheme.spacing.extraSmall,
+            ),
+    )
+}
+
+private fun selectedCalendarNames(
+    settings: CalendarOverlaySettings,
+    sources: List<CalendarSource>,
+): String = sources
+    .filter { source -> source.id in settings.selectedCalendarIds }
+    .joinToString { source -> source.displayName }
+
+@Composable
 private fun CalendarOptions(
     settings: CalendarOverlaySettings,
     uiState: CalendarUiState,
@@ -118,9 +176,7 @@ private fun CalendarOptions(
     if (uiState.issue != null) Text(text = uiState.issue.displayText())
     if (settings.isEnabled) {
         RisoButton(onClick = onOpenPicker, emphasis = RisoButtonEmphasis.Strong) {
-            val selectedNames = uiState.sources
-                .filter { source -> source.id in settings.selectedCalendarIds }
-                .joinToString { source -> source.displayName }
+            val selectedNames = selectedCalendarNames(settings, uiState.sources)
             Text(selectedNames.ifEmpty { stringResource(R.string.calendar_choose) })
         }
         RisoOptionGroup(
