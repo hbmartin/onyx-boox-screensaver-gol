@@ -134,4 +134,104 @@ class CalendarSectionTest {
         composeRule.onNodeWithText("Work, Personal").assertIsDisplayed().assertHasClickAction()
         composeRule.onAllNodesWithText("Choose calendars").assertCountEquals(0)
     }
+
+    @Test
+    fun disabledOverlayCollapsedHidesStatusIndicator() {
+        composeRule.setContent {
+            GoLWallpaperTheme {
+                CalendarSection(
+                    settings = CalendarOverlaySettings(
+                        isEnabled = false,
+                        selectedCalendarIds = setOf(7),
+                    ),
+                    uiState = CalendarUiState(
+                        sources = listOf(
+                            CalendarSource(
+                                id = 7,
+                                displayName = "Work",
+                                accountName = "person@example.com",
+                                isPrimary = true,
+                            ),
+                        ),
+                    ),
+                    callbacks = emptyCallbacks(),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Calendar overlay").assertIsDisplayed()
+        composeRule.onAllNodesWithText("On").assertCountEquals(0)
+        composeRule.onAllNodesWithText("Work").assertCountEquals(0)
+    }
+
+    @Test
+    fun enabledOverlayCollapsedShowsStatusAndSelectedCalendars() {
+        composeRule.setContent {
+            GoLWallpaperTheme {
+                CalendarSection(
+                    settings = CalendarOverlaySettings(
+                        isEnabled = true,
+                        selectedCalendarIds = setOf(7, 8),
+                    ),
+                    uiState = CalendarUiState(
+                        sources = listOf(
+                            CalendarSource(
+                                id = 7,
+                                displayName = "Work",
+                                accountName = "person@example.com",
+                                isPrimary = true,
+                            ),
+                            CalendarSource(
+                                id = 8,
+                                displayName = "Personal",
+                                accountName = "person@example.com",
+                                isPrimary = false,
+                            ),
+                        ),
+                    ),
+                    callbacks = emptyCallbacks(),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("On").assertIsDisplayed()
+        composeRule.onNodeWithText("Work, Personal").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Calendar overlay").performClick()
+        composeRule.onAllNodesWithText("On").assertCountEquals(0)
+        composeRule.onNodeWithText("Work, Personal").assertIsDisplayed().assertHasClickAction()
+
+        composeRule.onNodeWithText("Calendar overlay").performClick()
+        composeRule.onNodeWithText("On").assertIsDisplayed()
+        composeRule.onNodeWithText("Work, Personal").assertIsDisplayed()
+    }
+
+    @Test
+    fun enabledOverlayCollapsedWithoutLoadedSourcesShowsOnBadge() {
+        composeRule.setContent {
+            GoLWallpaperTheme {
+                CalendarSection(
+                    settings = CalendarOverlaySettings(
+                        isEnabled = true,
+                        selectedCalendarIds = setOf(7),
+                    ),
+                    uiState = CalendarUiState(),
+                    callbacks = emptyCallbacks(),
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Calendar overlay").assertIsDisplayed()
+        composeRule.onNodeWithText("On").assertIsDisplayed()
+    }
+
+    private fun emptyCallbacks() = CalendarSectionCallbacks(
+        onPermissionResult = {},
+        onOpenPicker = {},
+        onDisable = {},
+        onSettingsChange = {},
+        onToggleDraft = {},
+        onConfirmPicker = {},
+        onDismissPicker = {},
+    )
 }

@@ -63,6 +63,7 @@
         <item quantity="other">Более %1$d слоёв могут медленно обновляться на устройствах с электронными чернилами.</item>
     </plurals>
     <string name="calendar_section_title">Календарь на обоях</string>
+    <string name="calendar_status_on">Вкл</string>
     <string name="calendar_enable">Показывать предстоящие события</string>
     <string name="calendar_choose">Выбрать календари</string>
     <string name="calendar_selected">Выбранные календари:</string>

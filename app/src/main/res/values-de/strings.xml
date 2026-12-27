@@ -61,6 +61,7 @@
         <item quantity="other">Mehr als %1$d Ebenen können auf E-Ink-Geräten langsam aktualisiert werden.</item>
     </plurals>
     <string name="calendar_section_title">Kalenderüberlagerung</string>
+    <string name="calendar_status_on">Ein</string>
     <string name="calendar_enable">Anstehende Kalendertermine anzeigen</string>
     <string name="calendar_choose">Kalender auswählen</string>
     <string name="calendar_selected">Ausgewählte Kalender:</string>
