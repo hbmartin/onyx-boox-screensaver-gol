@@ -96,4 +96,17 @@
     <string name="calendar_today">Heute</string>
     <string name="calendar_tomorrow">Morgen</string>
     <string name="calendar_event_format">%1$s — %2$s</string>
+    <string name="external_overlays_section_title">Externe Überlagerungen</string>
+    <string name="external_overlays_empty">Andere Apps und Tools können Bitmap-Überlagerungen an GoL Screensaver senden. Neue Überlagerungen bleiben deaktiviert, bis du sie hier einschaltest.</string>
+    <string name="external_overlays_enable">Auf dem Bildschirmschoner anzeigen</string>
+    <string name="external_overlays_style">Stil:</string>
+    <string name="external_overlays_style_rgba">Vollfarbe</string>
+    <string name="external_overlays_style_mask">An Design anpassen</string>
+    <string name="external_overlays_show_frame">Kartenrahmen anzeigen</string>
+    <string name="external_overlays_remove">Überlagerung entfernen</string>
+    <string name="external_overlays_refresh">Aktualisierung anfordern</string>
+    <string name="external_overlays_status_pending">Freigabe ausstehend</string>
+    <string name="external_overlays_status_expired">Abgelaufen</string>
+    <string name="external_overlays_status_no_image">Kein Bild</string>
+    <string name="external_overlays_discovered_title">Kompatible Apps</string>
 </resources>

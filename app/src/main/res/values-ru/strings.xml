@@ -100,4 +100,17 @@
     <string name="calendar_today">Сегодня</string>
     <string name="calendar_tomorrow">Завтра</string>
     <string name="calendar_event_format">%1$s — %2$s</string>
+    <string name="external_overlays_section_title">Внешние наложения</string>
+    <string name="external_overlays_empty">Другие приложения и инструменты могут отправлять изображения для наложения в GoL Screensaver. Новые наложения отключены, пока вы не включите их здесь.</string>
+    <string name="external_overlays_enable">Показывать на заставке</string>
+    <string name="external_overlays_style">Стиль:</string>
+    <string name="external_overlays_style_rgba">Полный цвет</string>
+    <string name="external_overlays_style_mask">В цвет темы</string>
+    <string name="external_overlays_show_frame">Показывать рамку карточки</string>
+    <string name="external_overlays_remove">Удалить наложение</string>
+    <string name="external_overlays_refresh">Запросить обновление</string>
+    <string name="external_overlays_status_pending">Ожидает включения</string>
+    <string name="external_overlays_status_expired">Истекло</string>
+    <string name="external_overlays_status_no_image">Нет изображения</string>
+    <string name="external_overlays_discovered_title">Совместимые приложения</string>
 </resources>

@@ -7,7 +7,9 @@ import android.util.Log
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import me.haroldmartin.golwallpaper.data.CalendarPreferences
+import me.haroldmartin.golwallpaper.data.FileExternalOverlayStore
 import me.haroldmartin.golwallpaper.data.LayersSerializer
+import me.haroldmartin.golwallpaper.data.OverlayContextCache
 import me.haroldmartin.golwallpaper.data.UserDataStore
 import me.haroldmartin.golwallpaper.data.UserDataStore.Keys
 import me.haroldmartin.golwallpaper.domain.CalendarAgendaResult
@@ -32,15 +34,28 @@ class SaveScreensaver(
     val dataStore: UserDataStore,
     private val calendarPreferences: CalendarPreferences,
     private val loadCalendarAgenda: LoadCalendarAgenda,
+    private val externalOverlayStore: FileExternalOverlayStore,
+    private val overlayContextCache: OverlayContextCache,
     val ioDispatcher: CoroutineDispatcher,
 ) {
+    @Suppress("LongMethod")
     suspend operator fun invoke(context: Context, showHint: Boolean, step: Boolean = true) {
         withContext(ioDispatcher) {
             val outputOrientation = OutputOrientation.fromString(
                 dataStore[Keys.OUTPUT_ORIENTATION].first(),
             )
             val resolution = getScreenResolution(context).oriented(outputOrientation)
-            val bgColor = getBgColor()
+            val storedBgColor = dataStore[Keys.BG_COLOR].first() ?: DEFAULT_BG
+            val bgColor = resolveColor(
+                color = storedBgColor,
+                except = setOf(Color.Black.toArgb()),
+            )
+            overlayContextCache.updateFromSettings(
+                context = context,
+                outputOrientation = outputOrientation,
+                storedBgColor = storedBgColor,
+                resolvedBgColor = bgColor,
+            )
             val cellSize = (dataStore[Keys.CELL_SIZE].first() ?: DEFAULT_CELL_SIZE).coerceAtLeast(1)
             val (rows, cols) = resolution.toRowsCols(cellSize)
             val areEdgesWrapped = dataStore[Keys.WRAP_EDGES].first() ?: DEFAULT_WRAP_EDGES
@@ -63,25 +78,34 @@ class SaveScreensaver(
             } else {
                 null
             }
+            val externalBitmaps = loadRenderableExternalOverlays(
+                store = externalOverlayStore,
+                bitmapWidth = resolution.width,
+                bitmapHeight = resolution.height,
+            )
             val bitmap = Bitmap.createBitmap(
                 resolution.width,
                 resolution.height,
                 Bitmap.Config.ARGB_8888,
             )
-            renderDeviceBitmap(
-                context = context,
-                bitmap = bitmap,
-                backgroundColor = bgColor,
-                layers = processed.mapNotNull(ProcessedLayer::renderLayer),
-                overlays = DeviceOverlays(
-                    calendarAgenda = (calendarResult as? CalendarAgendaResult.Available)?.agenda,
-                    calendarSettings = calendarSettings,
-                    stats = stats,
-                ),
-            )
-
-            dispatchBitmap(context = context, bitmap = bitmap, showHint = showHint)
-            bitmap.recycle()
+            try {
+                renderDeviceBitmap(
+                    context = context,
+                    bitmap = bitmap,
+                    backgroundColor = bgColor,
+                    layers = processed.mapNotNull(ProcessedLayer::renderLayer),
+                    overlays = DeviceOverlays(
+                        calendarAgenda = (calendarResult as? CalendarAgendaResult.Available)?.agenda,
+                        calendarSettings = calendarSettings,
+                        stats = stats,
+                        externalOverlays = externalBitmaps,
+                    ),
+                )
+                dispatchBitmap(context = context, bitmap = bitmap, showHint = showHint)
+            } finally {
+                externalBitmaps.forEach { overlay -> overlay.bitmap.recycle() }
+                bitmap.recycle()
+            }
             Log.d(TAG, "wallpaper updated, ${getAppMemoryUsage(context)}")
         }
     }
@@ -211,11 +235,6 @@ class SaveScreensaver(
         deleteOrphanedScreenshots(context, keep = uriAndFakePath.first)
         context.setScreensaver(uriAndFakePath.second, showHint)
     }
-
-    private suspend fun getBgColor(): Int = resolveColor(
-        color = dataStore[Keys.BG_COLOR].first() ?: DEFAULT_BG,
-        except = setOf(Color.Black.toArgb()),
-    )
 
     private fun resolveColor(color: Int, except: Set<Int>): Int = if (color == RANDOM_COLOR) {
         randomPaletteArgb(except)

@@ -7,5 +7,6 @@ data class UiState(
     val bgColor: Int = DEFAULT_BG,
     val settings: GolSettings = GolSettings(),
     val calendarOverlaySettings: CalendarOverlaySettings = CalendarOverlaySettings(),
+    val externalOverlays: List<ExternalOverlay> = emptyList(),
     val layers: List<Layer> = listOf(Layer()),
 )

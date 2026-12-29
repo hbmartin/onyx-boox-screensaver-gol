@@ -20,8 +20,11 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-# WorkManager instantiates workers reflectively by class name, so the worker and
-# its (Context, WorkerParameters) constructor must survive minification.
+# WorkManager instantiates workers reflectively by class name, so the workers and
+# their (Context, WorkerParameters) constructors must survive minification.
 -keep class me.haroldmartin.golwallpaper.WallpaperWorker {
+    <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class me.haroldmartin.golwallpaper.ExternalOverlayRedrawWorker {
     <init>(android.content.Context, androidx.work.WorkerParameters);
 }

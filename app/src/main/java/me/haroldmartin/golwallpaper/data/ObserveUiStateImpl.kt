@@ -6,6 +6,7 @@ import me.haroldmartin.golwallpaper.domain.DEFAULT_CELL_SIZE
 import me.haroldmartin.golwallpaper.domain.DEFAULT_SHOW_STATS
 import me.haroldmartin.golwallpaper.domain.DEFAULT_UPDATE_INTERVAL_MINS
 import me.haroldmartin.golwallpaper.domain.DEFAULT_WRAP_EDGES
+import me.haroldmartin.golwallpaper.domain.ExternalOverlayStore
 import me.haroldmartin.golwallpaper.domain.GolSettings
 import me.haroldmartin.golwallpaper.domain.ObserveUiState
 import me.haroldmartin.golwallpaper.domain.OutputOrientation
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.flowOn
 class ObserveUiStateImpl(
     val dataStore: UserDataStore,
     private val calendarPreferences: CalendarPreferences,
+    private val externalOverlayStore: ExternalOverlayStore,
     private val defaultDispatcher: CoroutineDispatcher,
 ) : ObserveUiState {
     override operator fun invoke(): Flow<UiState> = combine(
@@ -26,11 +28,13 @@ class ObserveUiStateImpl(
         flow2 = dataStore[UserDataStore.Keys.BG_COLOR],
         flow3 = observeSettings(),
         flow4 = calendarPreferences.settings,
-    ) { layers, bgColor, settings, calendarSettings ->
+        flow5 = externalOverlayStore.overlays,
+    ) { layers, bgColor, settings, calendarSettings, externalOverlays ->
         UiState(
             bgColor = bgColor ?: DEFAULT_BG,
             settings = settings,
             calendarOverlaySettings = calendarSettings,
+            externalOverlays = externalOverlays,
             layers = LayersSerializer.decode(layers),
         )
     }.flowOn(defaultDispatcher)

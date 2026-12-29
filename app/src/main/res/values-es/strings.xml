@@ -98,4 +98,17 @@
     <string name="calendar_today">Hoy</string>
     <string name="calendar_tomorrow">Mañana</string>
     <string name="calendar_event_format">%1$s — %2$s</string>
+    <string name="external_overlays_section_title">Superposiciones externas</string>
+    <string name="external_overlays_empty">Otras aplicaciones y herramientas pueden enviar superposiciones de imagen a GoL Screensaver. Las nuevas permanecen desactivadas hasta que las habilites aquí.</string>
+    <string name="external_overlays_enable">Mostrar en el protector de pantalla</string>
+    <string name="external_overlays_style">Estilo:</string>
+    <string name="external_overlays_style_rgba">Color completo</string>
+    <string name="external_overlays_style_mask">Adaptar al tema</string>
+    <string name="external_overlays_show_frame">Mostrar marco de tarjeta</string>
+    <string name="external_overlays_remove">Eliminar superposición</string>
+    <string name="external_overlays_refresh">Solicitar actualización</string>
+    <string name="external_overlays_status_pending">Pendiente de aprobación</string>
+    <string name="external_overlays_status_expired">Caducada</string>
+    <string name="external_overlays_status_no_image">Sin imagen</string>
+    <string name="external_overlays_discovered_title">Aplicaciones compatibles</string>
 </resources>

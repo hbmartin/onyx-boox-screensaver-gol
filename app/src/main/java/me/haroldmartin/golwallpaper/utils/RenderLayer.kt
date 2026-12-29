@@ -1,7 +1,11 @@
 package me.haroldmartin.golwallpaper.utils
 
+import android.graphics.Bitmap
 import me.haroldmartin.golwallpaper.domain.CalendarAgenda
 import me.haroldmartin.golwallpaper.domain.CalendarOverlaySettings
+import me.haroldmartin.golwallpaper.domain.OverlayCorner
+import me.haroldmartin.golwallpaper.domain.OverlayRenderMode
+import me.haroldmartin.golwallpaper.domain.OverlaySize
 
 data class RenderLayer(
     val grid: Array<BooleanArray>,
@@ -19,8 +23,17 @@ data class RenderStats(
     val population: Int,
 )
 
+data class ExternalOverlayBitmap(
+    val bitmap: Bitmap,
+    val corner: OverlayCorner,
+    val size: OverlaySize,
+    val renderMode: OverlayRenderMode = OverlayRenderMode.RGBA,
+    val hasFrame: Boolean = true,
+)
+
 data class DeviceOverlays(
     val calendarAgenda: CalendarAgenda?,
     val calendarSettings: CalendarOverlaySettings,
     val stats: RenderStats?,
+    val externalOverlays: List<ExternalOverlayBitmap> = emptyList(),
 )
