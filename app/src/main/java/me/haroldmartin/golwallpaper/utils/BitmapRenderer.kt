@@ -7,6 +7,7 @@ import android.graphics.Paint
 import androidx.core.graphics.createBitmap
 import me.haroldmartin.golwallpaper.R
 import me.haroldmartin.golwallpaper.domain.OverlayCorner
+import me.haroldmartin.golwallpaper.domain.calculateOverlayBox
 
 fun createCompositeBitmap(
     width: Int,
@@ -69,14 +70,36 @@ fun renderDeviceBitmap(
         layers = layers,
     )
     val agenda = overlays.calendarAgenda?.takeIf { overlays.calendarSettings.isEnabled }
-    val isCalendarDrawn = agenda != null
-    if (agenda != null) {
-        drawCalendarOverlay(
+    val afterCalendar = if (agenda != null) {
+        val bounds = drawCalendarOverlay(
             context = context,
             bitmap = bitmap,
             agenda = agenda,
             settings = overlays.calendarSettings,
             backgroundColor = backgroundColor,
+        )
+        val stackGap = calculateOverlayBox(
+            bitmapWidth = bitmap.width,
+            bitmapHeight = bitmap.height,
+            size = overlays.calendarSettings.size,
+        ).stackGap
+        CornerLayoutState().withCornerUsed(
+            corner = overlays.calendarSettings.corner,
+            nextOffset = bounds.height() + stackGap,
+        )
+    } else {
+        CornerLayoutState()
+    }
+    val afterExternals = overlays.externalOverlays.fold(afterCalendar) { layoutState, externalOverlay ->
+        val placement = drawExternalOverlay(
+            bitmap = bitmap,
+            overlay = externalOverlay,
+            backgroundColor = backgroundColor,
+            cornerVerticalOffset = layoutState.offsetFor(externalOverlay.corner),
+        )
+        layoutState.withCornerUsed(
+            corner = externalOverlay.corner,
+            nextOffset = placement.nextCornerOffset,
         )
     }
     if (overlays.stats != null) {
@@ -89,13 +112,7 @@ fun renderDeviceBitmap(
             ),
             textColor = backgroundColor.inverseRgb(),
             backgroundColor = backgroundColor,
-            position = if (
-                isCalendarDrawn && overlays.calendarSettings.corner == OverlayCorner.BOTTOM_LEFT
-            ) {
-                StatsOverlayPosition.BOTTOM_RIGHT
-            } else {
-                StatsOverlayPosition.BOTTOM_LEFT
-            },
+            position = afterExternals.statsPosition(),
         )
     }
 }
@@ -115,3 +132,28 @@ fun createBitmapFromBooleanArray(
     )
     return bitmap
 }
+
+private data class CornerLayoutState(
+    val offsets: Map<OverlayCorner, Float> = emptyMap(),
+    val occupiedCorners: Set<OverlayCorner> = emptySet(),
+)
+
+private fun CornerLayoutState.offsetFor(corner: OverlayCorner): Float = offsets[corner] ?: 0f
+
+private fun CornerLayoutState.withCornerUsed(
+    corner: OverlayCorner,
+    nextOffset: Float,
+): CornerLayoutState = copy(
+    offsets = offsets + (corner to nextOffset),
+    occupiedCorners = occupiedCorners + corner,
+)
+
+private fun CornerLayoutState.statsPosition(): StatsOverlayPosition =
+    if (
+        OverlayCorner.BOTTOM_LEFT in occupiedCorners &&
+        OverlayCorner.BOTTOM_RIGHT !in occupiedCorners
+    ) {
+        StatsOverlayPosition.BOTTOM_RIGHT
+    } else {
+        StatsOverlayPosition.BOTTOM_LEFT
+    }

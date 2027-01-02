@@ -21,6 +21,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import me.haroldmartin.golwallpaper.ui.CalendarSection
 import me.haroldmartin.golwallpaper.ui.CalendarSectionCallbacks
+import me.haroldmartin.golwallpaper.ui.ExternalOverlaysCallbacks
+import me.haroldmartin.golwallpaper.ui.ExternalOverlaysSection
 import me.haroldmartin.golwallpaper.ui.FullScreenPreview
 import me.haroldmartin.golwallpaper.ui.LayersCallbacks
 import me.haroldmartin.golwallpaper.ui.LayersSection
@@ -43,6 +45,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val previewUiState by viewModel.previewUiState.collectAsStateWithLifecycle()
     val calendarUiState by viewModel.calendarUiState.collectAsStateWithLifecycle()
+    val externalOverlaysUiState by viewModel.externalOverlaysUiState.collectAsStateWithLifecycle()
     val isOnyx = remember { isOnyxDevice() }
     val lifecycleOwner = LocalLifecycleOwner.current
     var isAutoFreezeEnabled by remember { mutableStateOf<Boolean?>(null) }
@@ -51,6 +54,7 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_START) {
                 viewModel.startCalendarObservation()
+                viewModel.refreshExternalOverlays(context)
             } else if (event == Lifecycle.Event.ON_RESUME && isOnyx) {
                 isAutoFreezeEnabled = isOnyxAutoFreezeEnabled(context.packageName)
             } else if (event == Lifecycle.Event.ON_STOP) {
@@ -71,9 +75,18 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
             uiState.bgColor,
             uiState.settings.cellSize,
             uiState.calendarOverlaySettings,
+            uiState.externalOverlays,
         ),
     ) {
         viewModel.resyncPreview()
+        onDispose {}
+    }
+
+    val externalOverlayPackages = remember(uiState.externalOverlays) {
+        uiState.externalOverlays.map { overlay -> overlay.packageName }.toSet()
+    }
+    DisposableEffect(keys = arrayOf(externalOverlayPackages, context)) {
+        viewModel.refreshExternalOverlays(context)
         onDispose {}
     }
 
@@ -109,6 +122,26 @@ fun MainScreen(viewModel: MainViewModel = viewModel()) {
                         onToggleDraft = viewModel::toggleDraftCalendar,
                         onConfirmPicker = { viewModel.confirmCalendarSelection(context) },
                         onDismissPicker = viewModel::dismissCalendarPicker,
+                    )
+                },
+            )
+            ExternalOverlaysSection(
+                overlays = uiState.externalOverlays,
+                uiState = externalOverlaysUiState,
+                callbacks = remember(viewModel, context) {
+                    ExternalOverlaysCallbacks(
+                        onUpdateOverlay = { overlay, update ->
+                            viewModel.updateExternalOverlay(context, overlay, update)
+                        },
+                        onRemoveOverlay = { overlay ->
+                            viewModel.removeExternalOverlay(context, overlay)
+                        },
+                        onRequestOverlayRefresh = { overlay ->
+                            viewModel.refreshExternalOverlay(context, overlay)
+                        },
+                        onRequestAppRefresh = { packageName ->
+                            viewModel.refreshExternalOverlayApp(context, packageName)
+                        },
                     )
                 },
             )

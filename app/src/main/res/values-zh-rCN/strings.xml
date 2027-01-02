@@ -94,4 +94,17 @@
     <string name="calendar_today">今天</string>
     <string name="calendar_tomorrow">明天</string>
     <string name="calendar_event_format">%1$s — %2$s</string>
+    <string name="external_overlays_section_title">外部叠加层</string>
+    <string name="external_overlays_empty">其他应用和工具可向 GoL Screensaver 推送位图叠加层。新的叠加层默认关闭，直到你在此启用。</string>
+    <string name="external_overlays_enable">在屏保上显示</string>
+    <string name="external_overlays_style">样式：</string>
+    <string name="external_overlays_style_rgba">全彩</string>
+    <string name="external_overlays_style_mask">随主题着色</string>
+    <string name="external_overlays_show_frame">显示卡片边框</string>
+    <string name="external_overlays_remove">移除叠加层</string>
+    <string name="external_overlays_refresh">请求更新</string>
+    <string name="external_overlays_status_pending">待启用</string>
+    <string name="external_overlays_status_expired">已过期</string>
+    <string name="external_overlays_status_no_image">无图像</string>
+    <string name="external_overlays_discovered_title">兼容应用</string>
 </resources>

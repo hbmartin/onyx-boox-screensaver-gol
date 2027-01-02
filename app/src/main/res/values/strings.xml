@@ -97,4 +97,17 @@
     <string name="calendar_today">Today</string>
     <string name="calendar_tomorrow">Tomorrow</string>
     <string name="calendar_event_format">%1$s — %2$s</string>
+    <string name="external_overlays_section_title">External overlays</string>
+    <string name="external_overlays_empty">Other apps and tools can push bitmap overlays to GoL Screensaver. New overlays stay off until you enable them here.</string>
+    <string name="external_overlays_enable">Show on screensaver</string>
+    <string name="external_overlays_style">Style:</string>
+    <string name="external_overlays_style_rgba">Full color</string>
+    <string name="external_overlays_style_mask">Tint to theme</string>
+    <string name="external_overlays_show_frame">Show card frame</string>
+    <string name="external_overlays_remove">Remove overlay</string>
+    <string name="external_overlays_refresh">Request update</string>
+    <string name="external_overlays_status_pending">Pending approval</string>
+    <string name="external_overlays_status_expired">Expired</string>
+    <string name="external_overlays_status_no_image">No image</string>
+    <string name="external_overlays_discovered_title">Compatible apps</string>
 </resources>

@@ -24,6 +24,9 @@ GoL Screensaver is an app that generates and updates screensavers for Onyx Boox 
   - Calendar access is read-only and opt-in; users choose exactly which visible calendars contribute
   - Event titles can appear on the lock screen. Private events are shown as “Busy,” and event details are never cached by the app
   - Calendar content refreshes with the normal wallpaper schedule or while the app is open; no separate background calendar job is scheduled
+- Pluggable external bitmap overlays so other apps or tools (Tasker, Termux, KOReader, companion apps) can push PNG/WebP cards onto the screensaver
+  - New overlays start disabled until opted in under **External overlays**; supports full-color or theme-tinted monochrome masks, card framing, corner stacking, and optional TTL expiration
+  - Push-cached in no-backup storage so background updates never wake frozen apps; see [docs/EXTERNAL_OVERLAYS.md](docs/EXTERNAL_OVERLAYS.md) for the integration contract
 - Works on non-Onyx Android devices too: sets the lock screen (and/or home screen) wallpaper instead of the Onyx screensaver
 - Translated into German, Spanish, French, Russian, and Simplified Chinese
 

@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import me.haroldmartin.golwallpaper.data.FileExternalOverlayStore
+import me.haroldmartin.golwallpaper.data.OverlayContextCache
 import me.haroldmartin.golwallpaper.domain.CalendarAgenda
 import me.haroldmartin.golwallpaper.domain.CalendarAgendaResult
 import me.haroldmartin.golwallpaper.domain.CalendarOverlaySettings
@@ -17,6 +19,8 @@ import me.haroldmartin.golwallpaper.domain.CalendarRepository
 import me.haroldmartin.golwallpaper.domain.CalendarSettingsStore
 import me.haroldmartin.golwallpaper.domain.CalendarSource
 import me.haroldmartin.golwallpaper.domain.DEFAULT_CELL_SIZE
+import me.haroldmartin.golwallpaper.domain.ExternalOverlay
+import me.haroldmartin.golwallpaper.domain.ExternalOverlaySettingsUpdate
 import me.haroldmartin.golwallpaper.domain.GolController
 import me.haroldmartin.golwallpaper.domain.GolSettings
 import me.haroldmartin.golwallpaper.domain.Layer
@@ -42,10 +46,15 @@ import me.haroldmartin.golwallpaper.utils.RenderLayer
 import me.haroldmartin.golwallpaper.utils.RenderStats
 import me.haroldmartin.golwallpaper.utils.Resolution
 import me.haroldmartin.golwallpaper.utils.SaveScreensaver
+import me.haroldmartin.golwallpaper.utils.discoverExternalOverlayApps
 import me.haroldmartin.golwallpaper.utils.getScreenResolution
 import me.haroldmartin.golwallpaper.utils.height
 import me.haroldmartin.golwallpaper.utils.oriented
 import me.haroldmartin.golwallpaper.utils.renderDeviceBitmap
+import me.haroldmartin.golwallpaper.utils.requestAppOverlayUpdate
+import me.haroldmartin.golwallpaper.utils.requestEnabledOverlayUpdates
+import me.haroldmartin.golwallpaper.utils.requestOverlayUpdate
+import me.haroldmartin.golwallpaper.utils.resolveAppLabel
 import me.haroldmartin.golwallpaper.utils.toRowsCols
 import me.haroldmartin.golwallpaper.utils.width
 import kotlin.coroutines.cancellation.CancellationException
@@ -108,7 +117,7 @@ data class PreviewUiState(
     val frame: PreviewFrame? = null,
 )
 
-@Suppress("TooManyFunctions", "LongParameterList")
+@Suppress("TooManyFunctions", "LongParameterList", "LargeClass")
 class MainViewModel(
     private val saveBgColor: SaveBgColor,
     private val saveLayers: SaveLayers,
@@ -117,8 +126,11 @@ class MainViewModel(
     private val calendarSettingsStore: CalendarSettingsStore,
     private val calendarRepository: CalendarRepository,
     private val loadCalendarAgenda: LoadCalendarAgenda,
+    private val externalOverlayStore: FileExternalOverlayStore,
+    private val overlayContextCache: OverlayContextCache,
     private val appContext: Context,
     private val renderDispatcher: CoroutineDispatcher,
+    private val ioDispatcher: CoroutineDispatcher,
 ) : ViewModel() {
     val uiState: StateFlow<UiState> = AppContainer.observeUiState()
         .stateIn(
@@ -134,6 +146,10 @@ class MainViewModel(
     private val previewAgenda = MutableStateFlow<CalendarAgenda?>(null)
     private val _calendarUiState = MutableStateFlow(CalendarUiState())
     val calendarUiState: StateFlow<CalendarUiState> = _calendarUiState.asStateFlow()
+    private val _externalOverlaysUiState = MutableStateFlow(ExternalOverlaysUiState())
+    val externalOverlaysUiState: StateFlow<ExternalOverlaysUiState> =
+        _externalOverlaysUiState.asStateFlow()
+    private val previewOverlayCache = PreviewExternalOverlayCache(externalOverlayStore)
 
     @Suppress("AvoidVarsExceptWithDelegate")
     private var previewGeometry = PreviewGeometry()
@@ -173,6 +189,7 @@ class MainViewModel(
         }
     }
 
+    @Suppress("InjectDispatcher")
     constructor() : this(
         saveBgColor = AppContainer.saveBgColor,
         saveLayers = AppContainer.saveLayers,
@@ -181,13 +198,17 @@ class MainViewModel(
         calendarSettingsStore = AppContainer.calendarPreferences,
         calendarRepository = AppContainer.calendarRepository,
         loadCalendarAgenda = AppContainer.loadCalendarAgenda,
+        externalOverlayStore = AppContainer.externalOverlayStore,
+        overlayContextCache = AppContainer.overlayContextCache,
         appContext = AppContainer.applicationContext,
         renderDispatcher = AppContainer.defaultDispatcher(),
+        ioDispatcher = kotlinx.coroutines.Dispatchers.IO,
     )
 
     fun setBgColor(context: Context, color: Int) = viewModelScope.launch {
         saveBgColor(color)
         saveScreenSaver(context, showHint = true, step = false)
+        notifyEnabledOverlaysOfContext(context)
     }
 
     fun updateSettings(context: Context, settings: GolSettings) = viewModelScope.launch {
@@ -196,7 +217,22 @@ class MainViewModel(
             updateIntervalMins = current.updateIntervalMins,
             batteryThresholdPct = current.batteryThresholdPct,
         ) != current
+        val isOrientationChanged = settings.outputOrientation != current.outputOrientation
 
+        persistSettingsChanges(context = context, settings = settings, current = current)
+        if (isRedrawNeeded) {
+            saveScreenSaver(context, showHint = true, step = false)
+        }
+        if (isOrientationChanged) {
+            notifyEnabledOverlaysOfContext(context)
+        }
+    }
+
+    private suspend fun persistSettingsChanges(
+        context: Context,
+        settings: GolSettings,
+        current: GolSettings,
+    ) {
         if (settings.cellSize != current.cellSize) {
             saveSettings.setCellSize(settings.cellSize)
         }
@@ -212,19 +248,12 @@ class MainViewModel(
         if (settings.areEdgesWrapped != current.areEdgesWrapped) {
             saveSettings.setWrapEdges(settings.areEdgesWrapped)
         }
-        updateOutputOrientation(settings, current)
+        if (settings.outputOrientation != current.outputOrientation) {
+            saveSettings.setOutputOrientation(settings.outputOrientation)
+        }
         if (settings.updateIntervalMins != current.updateIntervalMins) {
             saveSettings.setUpdateIntervalMins(settings.updateIntervalMins)
             scheduleWallpaperUpdates(context, settings.updateIntervalMins)
-        }
-        if (isRedrawNeeded) {
-            saveScreenSaver(context, showHint = true, step = false)
-        }
-    }
-
-    private suspend fun updateOutputOrientation(settings: GolSettings, current: GolSettings) {
-        if (settings.outputOrientation != current.outputOrientation) {
-            saveSettings.setOutputOrientation(settings.outputOrientation)
         }
     }
 
@@ -273,6 +302,7 @@ class MainViewModel(
         viewModelScope.launch {
             renderJob?.cancelAndJoin()
             bufferPool?.recycle()
+            previewOverlayCache.clear()
         }
     }
 
@@ -287,6 +317,7 @@ class MainViewModel(
         CoroutineScope(renderDispatcher).launch {
             renderJob?.cancelAndJoin()
             bufferPool?.recycle()
+            previewOverlayCache.clear()
         }
         super.onCleared()
     }
@@ -343,6 +374,24 @@ class MainViewModel(
             )
         }
         refreshCalendarAgenda()
+        syncPreviewExternalOverlays(state.externalOverlays)
+    }
+
+    private suspend fun syncPreviewExternalOverlays(overlays: List<ExternalOverlay>) {
+        if (!previewUiState.value.isOpen) return
+        val sessionId = previewSessionId
+        val resolution = previewGeometry.bitmapResolution
+        val prepared = withContext(ioDispatcher) {
+            previewOverlayCache.prepareSync(overlays = overlays, resolution = resolution)
+        }
+        val renderJob = previewRenderJob
+        previewRenderJob = null
+        renderJob?.cancelAndJoin()
+        if (previewUiState.value.isOpen && previewSessionId == sessionId) {
+            previewOverlayCache.commitSync(prepared)
+        } else {
+            previewOverlayCache.discardPrepared(prepared)
+        }
     }
 
     private suspend fun preparePreviewBufferPool(sessionId: Long) {
@@ -531,6 +580,87 @@ class MainViewModel(
         calendarObservationJob = null
     }
 
+    fun refreshExternalOverlays(context: Context) = viewModelScope.launch {
+        val overlays = withContext(ioDispatcher) { externalOverlayStore.pruneExpiredImages() }
+        val discovered = withContext(ioDispatcher) { discoverExternalOverlayApps(context) }
+        val labels = withContext(ioDispatcher) {
+            (overlays.map(ExternalOverlay::packageName) + discovered.map { app -> app.packageName })
+                .distinct()
+                .associateWith { pkg -> resolveAppLabel(context = context, packageName = pkg) }
+        }
+        _externalOverlaysUiState.value = ExternalOverlaysUiState(
+            discoveredApps = discovered,
+            appLabels = labels,
+        )
+    }
+
+    fun updateExternalOverlay(
+        context: Context,
+        overlay: ExternalOverlay,
+        settings: ExternalOverlaySettingsUpdate,
+    ) = viewModelScope.launch {
+        val updated = withContext(ioDispatcher) {
+            externalOverlayStore.updateSettings(
+                packageName = overlay.packageName,
+                slotId = overlay.slotId,
+                settings = settings,
+            )
+        } ?: return@launch
+        if (updated.isEnabled) {
+            requestOverlayUpdate(
+                context = context,
+                overlay = updated,
+                renderContext = overlayContextCache.getOrFallback(context),
+            )
+        }
+        saveScreenSaver(context, showHint = true, step = false)
+    }
+
+    fun removeExternalOverlay(
+        context: Context,
+        overlay: ExternalOverlay,
+    ) = viewModelScope.launch {
+        val isRemoved = withContext(ioDispatcher) {
+            externalOverlayStore.removeOverlay(
+                packageName = overlay.packageName,
+                slotId = overlay.slotId,
+            )
+        }
+        if (isRemoved) {
+            saveScreenSaver(context, showHint = true, step = false)
+        }
+    }
+
+    fun refreshExternalOverlay(
+        context: Context,
+        overlay: ExternalOverlay,
+    ) {
+        requestOverlayUpdate(
+            context = context,
+            overlay = overlay,
+            renderContext = overlayContextCache.getOrFallback(context),
+        )
+    }
+
+    fun refreshExternalOverlayApp(
+        context: Context,
+        packageName: String,
+    ) {
+        requestAppOverlayUpdate(
+            context = context,
+            packageName = packageName,
+            renderContext = overlayContextCache.getOrFallback(context),
+        )
+    }
+
+    private fun notifyEnabledOverlaysOfContext(context: Context) {
+        requestEnabledOverlayUpdates(
+            context = context,
+            overlays = uiState.value.externalOverlays,
+            renderContext = overlayContextCache.getOrFallback(context),
+        )
+    }
+
     fun openIssues(context: Context) {
         context.startActivity(
             android.content.Intent(
@@ -610,6 +740,7 @@ class MainViewModel(
                 calendarAgenda = previewAgenda.value,
                 calendarSettings = currentUiState.calendarOverlaySettings,
                 stats = stats,
+                externalOverlays = previewOverlayCache.snapshot(),
             ),
         )
     }
